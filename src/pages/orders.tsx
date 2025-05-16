@@ -12,7 +12,6 @@ import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useOrder } from "@/store/useOrder";
 import {
   ArrowDownWideNarrow,
-  ChevronDown,
   ChevronLeft,
   ChevronRight,
   Settings2,
