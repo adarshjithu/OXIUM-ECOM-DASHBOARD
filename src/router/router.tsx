@@ -1,0 +1,130 @@
+import Layout from "@/layout/layout";
+import type { NavGroup } from "@/layout/types";
+import Orders from "@/pages/orders";
+import {
+  LayoutGrid,
+  Package,
+  Tag,
+  BadgePercent,
+  UsersRound,
+  Image,
+  ChartColumnBig,
+} from "lucide-react";
+import { useRoutes } from "react-router";
+const privateRoutes = [
+  {
+    path: "/",
+    element: <Layout />,
+    children: [
+      {
+        title: "",
+        children: [
+          {
+            title: "Dashboard",
+            path: "/payment",
+            icon: LayoutGrid,
+            element: <h1>ddwe</h1>,
+          },
+        ],
+      },
+      {
+        title: "General",
+        children: [
+          {
+            title: "orders",
+            icon: Package,
+            children: [
+              {
+                title: "Orders",
+                path: "/orders",
+                element: <Orders />,
+              },
+              // {
+              //   hide: true,
+              //   title: 'Post Detail',
+              //   path: '/post/:postId',
+              //   element:<>sw</>
+              // }
+            ],
+          },
+          {
+            title: "Products",
+            icon: Tag,
+            children: [
+              {
+                title: "Products",
+                path: "/products",
+                element: <h1>Prodducts</h1>,
+              },
+            ],
+          },
+          {
+            title: "Customers",
+            icon: UsersRound,
+            children: [
+              {
+                title: "Customers",
+                path: "/customers",
+                element: <h1>Customers</h1>,
+              },
+            ],
+          },
+
+          {
+            title: "Discount",
+            icon: BadgePercent,
+            children: [
+              {
+                title: "Discount",
+                path: "/discount",
+                element: <h1>Discount</h1>,
+              },
+            ],
+          },
+          {
+            title: "Content",
+            icon: Image,
+            children: [
+              {
+                title: "Content",
+                path: "/content",
+                element: <h1>Content</h1>,
+              },
+            ],
+          },
+          {
+            title: "Analytics",
+            icon: ChartColumnBig,
+            children: [
+              {
+                title: "Analytics",
+                path: "/analytics",
+                element: <h1>Analytics</h1>,
+              },
+            ],
+          },
+        ],
+      },
+    ],
+  },
+];
+
+const publicRoutes = [
+  {
+    path: "/login",
+    element: <div>Login</div>,
+  },
+  {
+    path: "/register",
+    element: <div>Register</div>,
+  },
+];
+
+export const DashboardRoutes = (): NavGroup[] => {
+  return privateRoutes[0].children;
+};
+
+export const AppRoutes = () => {
+  const routes = useRoutes([...privateRoutes, ...publicRoutes]);
+  return routes;
+};
