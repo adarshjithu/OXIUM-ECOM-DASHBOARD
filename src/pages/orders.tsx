@@ -49,7 +49,7 @@ export default function Orders() {
 
   return (
     <div className="w-full">
-      <Tabs defaultValue="account" className="w-[400px]">
+      <Tabs defaultValue="all" className="w-[400px]">
         <TabsList>
           <TabsTrigger value="all">All</TabsTrigger>
           <TabsTrigger value="unfullfilled">Unfullfilled</TabsTrigger>

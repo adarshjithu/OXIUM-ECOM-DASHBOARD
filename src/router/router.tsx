@@ -1,6 +1,7 @@
 import Layout from "@/layout/layout";
 import type { NavGroup } from "@/layout/types";
 import Orders from "@/pages/orders";
+import Products from "@/pages/products";
 import {
   LayoutGrid,
   Package,
@@ -54,7 +55,7 @@ const privateRoutes = [
               {
                 title: "Products",
                 path: "/products",
-                element: <h1>Prodducts</h1>,
+                element: <Products />,
               },
             ],
           },
