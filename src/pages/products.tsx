@@ -50,53 +50,75 @@ export default function Products() {
       setSelectedRows(newSelected);
     }
   };
+  const [activeTab, setActiveTab] = useState("all");
 
+  const statusOptions = [
+    { value: "all", label: "All" },
+    { value: "active", label: "Active" },
+    { value: "draft", label: "Draft" },
+    { value: "archived", label: "Archived" },
+  ];
   return (
     <div className="w-full">
-      <Tabs defaultValue="all" className="w-[400px]">
-        <TabsList>
-          <TabsTrigger value="all">All</TabsTrigger>
-          <TabsTrigger value="active">Active</TabsTrigger>
-          <TabsTrigger value="draft">Draft</TabsTrigger>
-          <TabsTrigger value="archived">Archived</TabsTrigger>
-        </TabsList>
+      <Tabs
+        defaultValue="all"
+        value={activeTab}
+        onValueChange={setActiveTab}
+        className="w-full"
+      >
+        <div className="relative">
+          <div className="overflow-x-auto pb-2 -mb-2">
+            <TabsList className="h-auto flex-wrap sm:flex-nowrap ">
+              {statusOptions.map((status) => (
+                <TabsTrigger
+                  key={status.value}
+                  value={status.value}
+                  className="px-3 py-1.5 whitespace-nowrap text-sm"
+                >
+                  {status.label}
+                </TabsTrigger>
+              ))}
+            </TabsList>
+          </div>
+        </div>
       </Tabs>
-      <div className="flex items-start justify-between py-4 pt-9">
-        <div className="flex h-8 items-center space-x-9 text-sm">
+      <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between py-4 pt-9">
+        <div className="flex flex-col gap-4 md:flex-row md:h-8 md:items-center md:space-x-9 text-sm">
           <div className="flex flex-col">
-            {" "}
             <span className="text-sm font-medium text-[#4E575C]">
               Products by sell-through rate
             </span>
-            <span className="text-xl  text-[#09090B]">0</span>{" "}
+            <span className="text-xl text-[#09090B]">0</span>
           </div>
-          <Separator orientation="vertical" />
+
+          <Separator orientation="vertical" className="hidden md:block" />
+
           <div className="flex flex-col">
-            {" "}
             <span className="text-sm font-medium text-[#4E575C]">
               Products by days of inventory remaining
             </span>
-            <span className="text-xl  text-[#09090B]">No</span>{" "}
+            <span className="text-xl text-[#09090B]">No</span>
           </div>
-          <Separator orientation="vertical" />
+
+          <Separator orientation="vertical" className="hidden md:block" />
+
           <div className="flex flex-col">
-            {" "}
             <span className="text-sm font-medium text-[#4E575C]">
               ABC product analysis
             </span>
-            <span className="text-xl  text-[#09090B]">AED 39,4M C-grade</span>{" "}
+            <span className="text-xl text-[#09090B]">AED 39,4M C-grade</span>
           </div>
         </div>
-
-        <div className="flex gap-2">
+        <div className="flex justify-end gap-2">
           <Button
             variant="outline"
             className="bg-[linear-gradient(180deg,_#0D2C8D_0%,_#2948AA_100%)] text-white hover:text-white"
           >
-            <RefreshCw className=" h-4 w-4" />
+            <RefreshCw className="h-4 w-4" />
           </Button>
         </div>
       </div>
+
       <div className="flex items-start justify-end py-4 pt-7">
         <div className="flex gap-2">
           <Button variant="outline">

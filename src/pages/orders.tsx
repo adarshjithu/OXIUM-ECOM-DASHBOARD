@@ -46,21 +46,43 @@ export default function Orders() {
       setSelectedRows(newSelected);
     }
   };
-
+const [activeTab, setActiveTab] = useState("all");
+  
+ 
+  const statusOptions = [
+    { value: "all", label: "All" },
+    { value: "unfullfilled", label: "Unfullfilled" },
+    { value: "processing", label: "Processing" },
+    { value: "shipped", label: "Shipped" },
+    { value: "out-for-delivery", label: "Out for Delivery" },
+    { value: "delivered", label: "Delivered" },
+    { value: "returned", label: "Returned" },
+    { value: "cancelled", label: "Cancelled" },
+    { value: "failed", label: "Failed" },
+  ];
   return (
     <div className="w-full">
-      <Tabs defaultValue="all" className="w-[400px]">
-        <TabsList>
-          <TabsTrigger value="all">All</TabsTrigger>
-          <TabsTrigger value="unfullfilled">Unfullfilled</TabsTrigger>
-          <TabsTrigger value="processing">Processing</TabsTrigger>
-          <TabsTrigger value="shipped">Shipped</TabsTrigger>
-          <TabsTrigger value="out-for-delivery">Out for Delivery</TabsTrigger>
-          <TabsTrigger value="delivered">Delivered</TabsTrigger>
-          <TabsTrigger value="returned">Returned</TabsTrigger>
-          <TabsTrigger value="cancelled">Cancelled</TabsTrigger>
-          <TabsTrigger value="failed">Failed</TabsTrigger>
-        </TabsList>
+       <Tabs 
+        defaultValue="all" 
+        value={activeTab} 
+        onValueChange={setActiveTab}
+        className="w-full"
+      >
+        <div className="relative">
+          <div className="overflow-x-auto pb-2 -mb-2">
+            <TabsList className="h-auto flex-wrap sm:flex-nowrap ">
+              {statusOptions.map((status) => (
+                <TabsTrigger 
+                  key={status.value} 
+                  value={status.value}
+                  className="px-3 py-1.5 whitespace-nowrap text-sm"
+                >
+                  {status.label}
+                </TabsTrigger>
+              ))}
+            </TabsList>
+          </div>
+        </div>
       </Tabs>
       <div className="flex items-start justify-between py-4 pt-7">
         <div className="flex flex-col">

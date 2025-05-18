@@ -1,5 +1,7 @@
 import Layout from "@/layout/layout";
 import type { NavGroup } from "@/layout/types";
+import Customers from "@/pages/customers";
+import Discount from "@/pages/discount";
 import Orders from "@/pages/orders";
 import Products from "@/pages/products";
 import {
@@ -66,7 +68,7 @@ const privateRoutes = [
               {
                 title: "Customers",
                 path: "/customers",
-                element: <h1>Customers</h1>,
+                element: <Customers />,
               },
             ],
           },
@@ -78,7 +80,7 @@ const privateRoutes = [
               {
                 title: "Discount",
                 path: "/discount",
-                element: <h1>Discount</h1>,
+                element: <Discount />,
               },
             ],
           },
