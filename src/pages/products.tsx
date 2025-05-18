@@ -88,7 +88,7 @@ export default function Products() {
             <span className="text-sm font-medium text-[#4E575C]">
               Products by sell-through rate
             </span>
-            <span className="text-xl text-[#09090B]">0</span>
+            <span className="text-sm text-[#09090B]">0</span>
           </div>
 
           <Separator orientation="vertical" className="hidden md:block" />
@@ -97,7 +97,7 @@ export default function Products() {
             <span className="text-sm font-medium text-[#4E575C]">
               Products by days of inventory remaining
             </span>
-            <span className="text-xl text-[#09090B]">No</span>
+            <span className="text-sm text-[#09090B]">No</span>
           </div>
 
           <Separator orientation="vertical" className="hidden md:block" />
@@ -106,7 +106,7 @@ export default function Products() {
             <span className="text-sm font-medium text-[#4E575C]">
               ABC product analysis
             </span>
-            <span className="text-xl text-[#09090B]">AED 39,4M C-grade</span>
+            <span className="text-sm text-[#09090B]">AED 39,4M C-grade</span>
           </div>
         </div>
         <div className="flex justify-end gap-2">

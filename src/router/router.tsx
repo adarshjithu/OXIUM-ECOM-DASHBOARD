@@ -4,6 +4,7 @@ import Customers from "@/pages/customers";
 import Discount from "@/pages/discount";
 import Orders from "@/pages/orders";
 import Products from "@/pages/products";
+import CustomerView from "@/pages/customerView";
 import {
   LayoutGrid,
   Package,
@@ -69,6 +70,12 @@ const privateRoutes = [
                 title: "Customers",
                 path: "/customers",
                 element: <Customers />,
+              },
+              {
+                hide: true,
+                title: "Customer Detail",
+                path: "/customer/:id",
+                element: <CustomerView />,
               },
             ],
           },

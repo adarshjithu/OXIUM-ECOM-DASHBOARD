@@ -18,9 +18,11 @@ import {
   Settings2,
 } from "lucide-react";
 import { useState } from "react";
+import { useNavigate } from "react-router";
 
 export default function Customers() {
   const { getCustomers } = useCustomers();
+  const navigate = useNavigate();
   const { data, isLoading, isError } = getCustomers();
   const customers = data?.data || [];
   const totalCount = data?.totalCount || 0;
@@ -55,7 +57,7 @@ export default function Customers() {
           <span className="text-sm font-medium text-[#4E575C]">
             Total Customers
           </span>
-          <span className="text-xl  text-[#09090B]">24</span>{" "}
+          <span className="text-sm  text-[#09090B]">24</span>{" "}
         </div>
         <div className="flex gap-2">
           <Button variant="outline">
@@ -125,7 +127,12 @@ export default function Customers() {
                   </TableCell>
                   <TableCell className="border-r">
                     <div className="flex items-center gap-2">
-                      <span className="text-[#0D2C8D]">{customer.name}</span>
+                      <span
+                        className="text-[#0D2C8D] cursor-pointer "
+                        onClick={() => navigate(`/customer/${customer.id}`)}
+                      >
+                        {customer.name}
+                      </span>
                       <div className="h-4 w-px bg-gray-300 mx-1"></div>
                       <span>{customer.phone}</span>
                     </div>

@@ -89,7 +89,7 @@ const [activeTab, setActiveTab] = useState("all");
           <span className="text-sm font-medium text-[#4E575C]">
             Total Orders
           </span>
-          <span className="text-xl  text-[#09090B]">24</span>{" "}
+          <span className="text-sm  text-[#09090B]">24</span>{" "}
         </div>
         <div className="flex gap-2">
           <Button variant="outline">
