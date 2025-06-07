@@ -9,6 +9,12 @@ import {
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { Tabs } from "@radix-ui/react-tabs";
@@ -99,15 +105,30 @@ export default function AddProduct() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-y-6 gap-x-4">
             <div>
               <p className="text-[#09090B] mb-1 text-sm">Brand</p>
-              <Input placeholder="Select" />
+              <Select>
+                <SelectTrigger id="discountType">
+                  <SelectValue placeholder="Select" />
+                </SelectTrigger>
+                <SelectContent></SelectContent>
+              </Select>
             </div>
             <div>
-              <p className="text-[#09090B] mb-1 text-sm">Brand</p>
-              <Input placeholder="Select" />
+              <p className="text-[#09090B] mb-1 text-sm">Category</p>
+              <Select>
+                <SelectTrigger id="discountType">
+                  <SelectValue placeholder="Select" />
+                </SelectTrigger>
+                <SelectContent></SelectContent>
+              </Select>
             </div>{" "}
             <div>
-              <p className="text-[#09090B] mb-1 text-sm">Brand</p>
-              <Input placeholder="Select" />
+              <p className="text-[#09090B] mb-1 text-sm">Sub Category</p>
+              <Select>
+                <SelectTrigger id="discountType">
+                  <SelectValue placeholder="Select" />
+                </SelectTrigger>
+                <SelectContent></SelectContent>
+              </Select>
             </div>
           </div>
         </div>
@@ -125,7 +146,12 @@ export default function AddProduct() {
             </div>{" "}
             <div>
               <p className="text-[#09090B] mb-1 text-sm">Tax (%)</p>
-              <Input placeholder="Select" />
+              <Select>
+                <SelectTrigger id="discountType">
+                  <SelectValue placeholder="Select" />
+                </SelectTrigger>
+                <SelectContent></SelectContent>
+              </Select>
             </div>
           </div>
         </div>
