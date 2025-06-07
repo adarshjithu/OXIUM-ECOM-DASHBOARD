@@ -12,9 +12,11 @@ import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useDiscount } from "@/store/useDiscount";
 import { ArrowUpFromLine, ChevronLeft, ChevronRight } from "lucide-react";
 import { useState } from "react";
+import { useNavigate } from "react-router";
 
 export default function Discount() {
   const { getDiscounts } = useDiscount();
+  const navigate = useNavigate();
   const { data, isLoading, isError } = getDiscounts();
   const discounts = data?.data || [];
   const totalCount = data?.totalCount || 0;
@@ -81,6 +83,7 @@ export default function Discount() {
           <Button
             variant="outline"
             className="bg-[linear-gradient(180deg,_#0D2C8D_0%,_#2948AA_100%)] text-white hover:text-white"
+            onClick={() => navigate("/create-discount")}
           >
             Add Discount
           </Button>

@@ -15,6 +15,7 @@ import {
   ChartColumnBig,
 } from "lucide-react";
 import { useRoutes } from "react-router";
+import CreateDiscount from "@/pages/createDiscount";
 const privateRoutes = [
   {
     path: "/",
@@ -88,6 +89,12 @@ const privateRoutes = [
                 title: "Discount",
                 path: "/discount",
                 element: <Discount />,
+              },
+              {
+                hide: true,
+                title: "Create Discount",
+                path: "/create-discount",
+                element: <CreateDiscount />,
               },
             ],
           },
