@@ -21,7 +21,7 @@ import { Info } from "lucide-react";
 
 export default function CreateDiscount() {
   return (
-    <div className="w-full min-h-screen bg-white p-8">
+    <div className="w-full">
       {/* Breadcrumb and Actions */}
       <div className="flex justify-between items-center mb-6">
         <Breadcrumb>
@@ -57,19 +57,19 @@ export default function CreateDiscount() {
         <h2 className="font-medium text-base mb-4">Basic details</h2>
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-4">
           <div>
-            <Label htmlFor="discountName" className="font-normal text-sm">
+            <Label htmlFor="discountName" className="font-normal text-sm mb-1">
               Discount Name
             </Label>
             <Input id="discountName" placeholder="Enter" />
           </div>
           <div>
-            <Label htmlFor="discountCode" className="font-normal text-sm">
+            <Label htmlFor="discountCode" className="font-normal text-sm mb-1">
               Discount Code
             </Label>
             <Input id="discountCode" placeholder="Enter" />
           </div>
           <div>
-            <Label htmlFor="discountType" className="font-normal text-sm">
+            <Label htmlFor="discountType" className="font-normal text-sm mb-1">
               Discount Type
             </Label>
             <Select>
@@ -83,7 +83,7 @@ export default function CreateDiscount() {
             </Select>
           </div>
           <div>
-            <Label htmlFor="discountValue" className="font-normal text-sm">
+            <Label htmlFor="discountValue" className="font-normal text-sm mb-1">
               Discount Value
             </Label>
             <Input id="discountValue" placeholder="Enter" />
@@ -91,7 +91,7 @@ export default function CreateDiscount() {
         </div>
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
           <div>
-            <Label htmlFor="appliesTo" className="font-normal text-sm">
+            <Label htmlFor="appliesTo" className="font-normal text-sm mb-1">
               Applies To
             </Label>
             <Select>
@@ -106,13 +106,13 @@ export default function CreateDiscount() {
             </Select>
           </div>
           <div>
-            <Label htmlFor="startDateTime" className="font-normal text-sm">
+            <Label htmlFor="startDateTime" className="font-normal text-sm mb-1">
               Start Date &amp; Time
             </Label>
             <Input id="startDateTime" placeholder="Enter" />
           </div>
           <div>
-            <Label htmlFor="endDateTime" className="font-normal text-sm">
+            <Label htmlFor="endDateTime" className="font-normal text-sm mb-1">
               End Date &amp; Time
             </Label>
             <Input id="endDateTime" placeholder="Enter" />
@@ -125,16 +125,16 @@ export default function CreateDiscount() {
         <h2 className="font-medium text-base mb-4">Advanced settings</h2>
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-4">
           <div>
-            <Label htmlFor="minOrderValue" className="font-normal text-sm">Minimum Order Value</Label>
+            <Label htmlFor="minOrderValue" className="font-normal text-sm mb-1">Minimum Order Value</Label>
             <Input id="minOrderValue" placeholder="Enter" />
           </div>
           <div>
-            <Label htmlFor="maxDiscountCap" className="font-normal text-sm">Maximum Discount Cap</Label>
+            <Label htmlFor="maxDiscountCap" className="font-normal text-sm mb-1">Maximum Discount Cap</Label>
             <Input id="maxDiscountCap" placeholder="Enter" />
           </div>
           <div>
             <div className="flex items-center gap-1">
-              <Label htmlFor="customerEligibility" className="font-normal text-sm">Customer Eligibility</Label>
+              <Label htmlFor="customerEligibility" className="font-normal text-sm mb-1">Customer Eligibility</Label>
               <Info size={16} className="text-gray-400" />
             </div>
             <Select>
@@ -149,18 +149,18 @@ export default function CreateDiscount() {
             </Select>
           </div>
           <div>
-            <Label htmlFor="usageLimit" className="font-normal text-sm">Usage Limit</Label>
+            <Label htmlFor="usageLimit" className="font-normal text-sm mb-1">Usage Limit</Label>
             <Input id="usageLimit" placeholder="Enter" />
           </div>
         </div>
         <div className="flex flex-col md:flex-row gap-8">
           <div className="flex items-center gap-2">
             <Switch id="stackable" />
-            <Label htmlFor="stackable" className="font-normal text-sm">Stackable with Other Discounts</Label>
+            <Label htmlFor="stackable" className="font-normal text-sm mb-1">Stackable with Other Discounts</Label>
           </div>
           <div className="flex items-center gap-2">
             <Switch id="active" defaultChecked />
-            <Label htmlFor="active" className="font-normal text-sm">Active/Inactive</Label>
+            <Label htmlFor="active" className="font-normal text-sm mb-1">Active/Inactive</Label>
           </div>
         </div>
       </section>
