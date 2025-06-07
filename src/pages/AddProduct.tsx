@@ -7,8 +7,10 @@ import {
   BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Textarea } from "@/components/ui/textarea";
 import { Tabs } from "@radix-ui/react-tabs";
 import { useState } from "react";
 
@@ -67,6 +69,10 @@ export default function AddProduct() {
         </div>
       </div>
       <div className="grid grid-cols-2 md:grid-cols-2 gap-y-6 gap-x-4">
+        <div className="mt-4 rounded-lg bg-[#F5F5F5] max-w-3xl p-4">
+          <h2 className="text-base font-semibold mb-6">Upload Images</h2>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-y-6 gap-x-4"></div>
+        </div>{" "}
         <div className="mt-4 rounded-lg bg-[#F5F5F5] max-w-3xl  p-4">
           {" "}
           <h2 className="text-base font-semibold mb-6">Product Info</h2>
@@ -74,12 +80,17 @@ export default function AddProduct() {
             <div>
               <p className="text-[#09090B] mb-1 text-sm">Product Name</p>
               <Input placeholder="Enter product name" />
+              <p className="text-[#71717A] text-xs">
+                Do not exceed 20 characters when entering the product name{" "}
+              </p>
             </div>
             <div>
               <p className="text-[#09090B] mb-1 text-sm">Product Description</p>
-              <Input placeholder="Select" />
+              <Textarea placeholder="Enter Description" />
+              <p className="text-[#71717A] text-xs">
+                Ensure product description does not exceed 100 characters
+              </p>
             </div>{" "}
-
           </div>
         </div>{" "}
         <div className="mt-4 rounded-lg bg-[#F5F5F5] max-w-3xl  p-4">
@@ -99,7 +110,59 @@ export default function AddProduct() {
               <Input placeholder="Select" />
             </div>
           </div>
-        </div>{" "}
+        </div>
+        <div className="mt-4 rounded-lg bg-[#F5F5F5] max-w-3xl  p-4">
+          {" "}
+          <h2 className="text-base font-semibold mb-6">Pricing</h2>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-y-6 gap-x-4">
+            <div>
+              <p className="text-[#09090B] mb-1 text-sm">Actual Price</p>
+              <Input placeholder="Enter" />
+            </div>
+            <div>
+              <p className="text-[#09090B] mb-1 text-sm">Ofter Price</p>
+              <Input placeholder="Enter" />
+            </div>{" "}
+            <div>
+              <p className="text-[#09090B] mb-1 text-sm">Tax (%)</p>
+              <Input placeholder="Select" />
+            </div>
+          </div>
+        </div>
+        <div className="mt-4 rounded-lg bg-[#F5F5F5] max-w-3xl p-4">
+          <h2 className="text-base font-semibold mb-6">Others</h2>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-y-6 gap-x-4">
+            <div className="flex items-center gap-1">
+              <Checkbox id="deal-of-day" />
+              <label
+                htmlFor="deal-of-day"
+                className="text-[#09090B] text-sm cursor-pointer"
+              >
+                Deal of the day
+              </label>
+            </div>
+
+            <div className="flex items-center gap-1">
+              <Checkbox id="prepaid" />
+              <label
+                htmlFor="prepaid"
+                className="text-[#09090B] text-sm cursor-pointer"
+              >
+                Prepaid
+              </label>
+            </div>
+
+            <div className="flex items-center gap-1">
+              <Checkbox id="cash-on-delivery" />
+              <label
+                htmlFor="cash-on-delivery"
+                className="text-[#09090B] text-sm cursor-pointer"
+              >
+                Cash on Delivery
+              </label>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   );
