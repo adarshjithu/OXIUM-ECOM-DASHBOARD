@@ -21,13 +21,14 @@ import {
   Settings2,
 } from "lucide-react";
 import { useState } from "react";
+import { useNavigate } from "react-router";
 
 export default function Products() {
   const { getProducts } = useProduct();
   const { data, isLoading, isError } = getProducts();
   const products = data?.data || [];
   const totalCount = data?.totalCount || 0;
-
+const navigate=useNavigate();
   const [selectedRows, setSelectedRows] = useState<Record<string, boolean>>({});
 
   const selectedCount = Object.values(selectedRows).filter(Boolean).length;
@@ -130,6 +131,7 @@ export default function Products() {
           <Button
             variant="outline"
             className="bg-[linear-gradient(180deg,_#0D2C8D_0%,_#2948AA_100%)] text-white hover:text-white"
+            onClick={()=>{navigate("/products/add")}}
           >
             Add Products
           </Button>
