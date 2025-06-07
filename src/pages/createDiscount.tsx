@@ -17,7 +17,7 @@ import {
 import { Switch } from "@/components/ui/switch";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
-import { Info } from "lucide-react"; 
+import { Info } from "lucide-react";
 
 export default function CreateDiscount() {
   return (
@@ -40,7 +40,10 @@ export default function CreateDiscount() {
           </BreadcrumbList>
         </Breadcrumb>
         <div className="flex gap-2">
-          <Button variant="outline" className="rounded-md px-5 py-2 border-[#EBEBEB]">
+          <Button
+            variant="outline"
+            className="rounded-md px-5 py-2 border-[#EBEBEB]"
+          >
             Cancel
           </Button>
           <Button className="bg-[linear-gradient(180deg,_#0D2C8D_0%,_#2948AA_100%)] text-white rounded-md px-5 py-2 hover:bg-[#0f2c7d]">
@@ -54,15 +57,21 @@ export default function CreateDiscount() {
         <h2 className="font-medium text-base mb-4">Basic details</h2>
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-4">
           <div>
-            <Label htmlFor="discountName" className="font-normal text-sm">Discount Name</Label>
-            <Input id="discountName" placeholder="Enter" className="border-[#E4E4E7] bg-[#ffffff] rounded-md"/>
+            <Label htmlFor="discountName" className="font-normal text-sm">
+              Discount Name
+            </Label>
+            <Input id="discountName" placeholder="Enter" />
           </div>
           <div>
-            <Label htmlFor="discountCode">Discount Code</Label>
+            <Label htmlFor="discountCode" className="font-normal text-sm">
+              Discount Code
+            </Label>
             <Input id="discountCode" placeholder="Enter" />
           </div>
           <div>
-            <Label htmlFor="discountType">Discount Type</Label>
+            <Label htmlFor="discountType" className="font-normal text-sm">
+              Discount Type
+            </Label>
             <Select>
               <SelectTrigger id="discountType">
                 <SelectValue placeholder="Select" />
@@ -74,13 +83,17 @@ export default function CreateDiscount() {
             </Select>
           </div>
           <div>
-            <Label htmlFor="discountValue">Discount Value</Label>
+            <Label htmlFor="discountValue" className="font-normal text-sm">
+              Discount Value
+            </Label>
             <Input id="discountValue" placeholder="Enter" />
           </div>
         </div>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
           <div>
-            <Label htmlFor="appliesTo">Applies To</Label>
+            <Label htmlFor="appliesTo" className="font-normal text-sm">
+              Applies To
+            </Label>
             <Select>
               <SelectTrigger id="appliesTo">
                 <SelectValue placeholder="Select" />
@@ -93,35 +106,35 @@ export default function CreateDiscount() {
             </Select>
           </div>
           <div>
-            <Label htmlFor="startDateTime">Start Date &amp; Time</Label>
-            <Input
-              id="startDateTime"
-              placeholder="Enter"
-              type="datetime-local"
-            />
+            <Label htmlFor="startDateTime" className="font-normal text-sm">
+              Start Date &amp; Time
+            </Label>
+            <Input id="startDateTime" placeholder="Enter" />
           </div>
           <div>
-            <Label htmlFor="endDateTime">End Date &amp; Time</Label>
-            <Input id="endDateTime" placeholder="Enter" type="datetime-local" />
+            <Label htmlFor="endDateTime" className="font-normal text-sm">
+              End Date &amp; Time
+            </Label>
+            <Input id="endDateTime" placeholder="Enter" />
           </div>
         </div>
       </section>
 
       {/* Advanced Settings */}
-      <section className="bg-[#F7F7F7] rounded-lg p-6">
-        <h2 className="font-semibold text-lg mb-4">Advanced settings</h2>
+      <section className="bg-[#F5F5F5] rounded-md p-6">
+        <h2 className="font-medium text-base mb-4">Advanced settings</h2>
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-4">
           <div>
-            <Label htmlFor="minOrderValue">Minimum Order Value</Label>
+            <Label htmlFor="minOrderValue" className="font-normal text-sm">Minimum Order Value</Label>
             <Input id="minOrderValue" placeholder="Enter" />
           </div>
           <div>
-            <Label htmlFor="maxDiscountCap">Maximum Discount Cap</Label>
+            <Label htmlFor="maxDiscountCap" className="font-normal text-sm">Maximum Discount Cap</Label>
             <Input id="maxDiscountCap" placeholder="Enter" />
           </div>
           <div>
             <div className="flex items-center gap-1">
-              <Label htmlFor="customerEligibility">Customer Eligibility</Label>
+              <Label htmlFor="customerEligibility" className="font-normal text-sm">Customer Eligibility</Label>
               <Info size={16} className="text-gray-400" />
             </div>
             <Select>
@@ -136,18 +149,18 @@ export default function CreateDiscount() {
             </Select>
           </div>
           <div>
-            <Label htmlFor="usageLimit">Usage Limit</Label>
+            <Label htmlFor="usageLimit" className="font-normal text-sm">Usage Limit</Label>
             <Input id="usageLimit" placeholder="Enter" />
           </div>
         </div>
         <div className="flex flex-col md:flex-row gap-8">
           <div className="flex items-center gap-2">
             <Switch id="stackable" />
-            <Label htmlFor="stackable">Stackable with Other Discounts</Label>
+            <Label htmlFor="stackable" className="font-normal text-sm">Stackable with Other Discounts</Label>
           </div>
           <div className="flex items-center gap-2">
             <Switch id="active" defaultChecked />
-            <Label htmlFor="active">Active/Inactive</Label>
+            <Label htmlFor="active" className="font-normal text-sm">Active/Inactive</Label>
           </div>
         </div>
       </section>
