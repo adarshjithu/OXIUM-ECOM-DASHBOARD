@@ -1,8 +1,7 @@
 import { getCustomerById, getCustomers } from "@/api/customerApi";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useQuery} from "@tanstack/react-query";
 
 export function useCustomerService() {
-  const queryClient = useQueryClient();
 
   const useGetCustomers = (params?: any) =>
     useQuery({
