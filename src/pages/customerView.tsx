@@ -11,10 +11,15 @@ import {
 } from "@/components/ui/breadcrumb";
 import { Separator } from "@/components/ui/separator";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useCustomerService } from "@/store/useCustomers";
 import { useState } from "react";
+import { useParams } from "react-router";
 export default function customerView() {
+  const { id } = useParams();
   const [activeTab, setActiveTab] = useState("summary");
-
+  const { useCustomerById } = useCustomerService();
+  const { data, isLoading } = useCustomerById(id);
+  const customer = data?.data;
   const statusOptions = [
     { value: "summary", label: "Summary" },
     { value: "orders", label: "Orders" },
@@ -79,7 +84,9 @@ export default function customerView() {
           </div>
         </div>
       </div>
-      {activeTab === "summary" && <CustomerCard />}
+      {activeTab === "summary" && (
+        <CustomerCard customer={customer} isLoading={isLoading} />
+      )}
       {activeTab === "orders" && <OrderTable />}
       {activeTab === "transactions" && <TransactionTable />}
     </div>
