@@ -104,14 +104,7 @@ export default function Brands() {
             ) : (
               brands.map((i: any) => (
                 <TableRow key={i?._id}>
-                  <TableCell className="border-r">
-                    <span
-                      className="text-[#0D2C8D] cursor-pointer"
-                      onClick={() => navigate(`/brand/${i._id}`)}
-                    >
-                      {i.name}
-                    </span>
-                  </TableCell>
+                  <TableCell className="border-r">{i.name}</TableCell>
                   <TableCell className="border-r">
                     {moment(i.createdAt).format("YYYY-MM-DD")}
                   </TableCell>

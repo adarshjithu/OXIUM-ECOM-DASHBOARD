@@ -105,22 +105,15 @@ export default function Categories() {
             ) : (
               categories.map((category: any) => (
                 <TableRow key={category._id}>
-                  <TableCell className="border-r">
-                    <span
-                      className="text-[#0D2C8D] cursor-pointer"
-                      onClick={() => navigate(`/category/${category._id}`)}
-                    >
-                      {category.name}
-                    </span>
-                  </TableCell>
+                  <TableCell className="border-r">{category.name}</TableCell>
                   <TableCell className="border-r">
                     {category.parentCategory || "-"}
                   </TableCell>
                   <TableCell className="border-r">
-                  {moment(category.createdAt).format("YYYY-MM-DD")}
+                    {moment(category.createdAt).format("YYYY-MM-DD")}
                   </TableCell>
                   <TableCell className="border-r">
-                   {moment(category.updatedAt).format("YYYY-MM-DD")}
+                    {moment(category.updatedAt).format("YYYY-MM-DD")}
                   </TableCell>
                   <TableCell className="border-r">
                     {category.image ? (
