@@ -10,11 +10,11 @@ import {
   Package,
   Tag,
   BadgePercent,
-  UsersRound,
   Image,
   ChartColumnBig,
   ChartColumnStackedIcon,
   BookmarkIcon,
+  Users,
 } from "lucide-react";
 import { useRoutes } from "react-router";
 import AddProduct from "@/pages/AddProduct";
@@ -76,20 +76,15 @@ const privateRoutes = [
           },
           {
             title: "Customers",
-            icon: UsersRound,
-            children: [
-              {
-                title: "Customers",
-                path: "/customers",
-                element: <Customers />,
-              },
-              {
-                hide: true,
-                title: "Customer Detail",
-                path: "/customer/:id",
-                element: <CustomerView />,
-              },
-            ],
+            icon: Users,
+            path: "/customers",
+            element: <Customers />,
+          },
+          {
+            hide: true,
+            title: "Customer Detail",
+            path: "/customer/:id",
+            element: <CustomerView />,
           },
 
           {

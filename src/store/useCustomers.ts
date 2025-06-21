@@ -1,31 +1,17 @@
-import { customerApi } from "@/api/customerApi";
-import { useQuery, type UseQueryResult } from "@tanstack/react-query";
+import { getCustomers } from "@/api/customerApi";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 
-type Customer = {
-  id: string;
-  name: string;
-  email: string;
-  phone: string;
-  address: string;
-  orders: number;
-  amountSpent: number;
-};
-type CustomerResponse = {
-  data: Customer[];
-  totalCount: number;
-};
+export function useCustomerService() {
+  const queryClient = useQueryClient();
 
-export function useCustomers() {
-  const getCustomers = (): UseQueryResult<CustomerResponse> => {
-    return useQuery<CustomerResponse>({
-      queryKey: ["customers"],
-      queryFn: async () => {
-        const response = await customerApi.getCustomers();
-        return response;
-      },
+  const useGetCustomers = (params?: any) =>
+    useQuery({
+      queryKey: ["customers", params],
+      queryFn: () => getCustomers(params),
       staleTime: 0,
     });
-  };
 
-  return { getCustomers };
+  return {
+    useGetCustomers,
+  };
 }
