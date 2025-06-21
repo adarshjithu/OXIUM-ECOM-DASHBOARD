@@ -1,0 +1,46 @@
+
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import {
+  getCategories,
+  createCategory,
+  deleteCategory,
+} from "@/api/categoriesApi";
+
+export function useCategoriesService() {
+  const queryClient = useQueryClient();
+
+  const useGetCategories = (params?: any) =>
+    useQuery({
+      queryKey: ["categories", params],
+      queryFn: () => getCategories(params),
+      staleTime: 0,
+    });
+
+  const useCreateCategory = () =>
+    useMutation({
+      mutationFn: createCategory,
+      onSuccess: () => {
+        queryClient.invalidateQueries({ queryKey: ["categories"] });
+      },
+    });
+
+  const useDeleteCategory = () =>
+    useMutation({
+      mutationFn: ({
+        id,
+        deletionReason,
+      }: {
+        id: string;
+        deletionReason: string;
+      }) => deleteCategory(id, deletionReason),
+      onSuccess: () => {
+        queryClient.invalidateQueries({ queryKey: ["categories"] });
+      },
+    });
+
+  return {
+    useGetCategories,
+    useCreateCategory,
+    useDeleteCategory,
+  };
+}

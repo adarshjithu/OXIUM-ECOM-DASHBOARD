@@ -13,10 +13,14 @@ import {
   UsersRound,
   Image,
   ChartColumnBig,
+  ChartColumnStackedIcon,
+  BookmarkIcon,
 } from "lucide-react";
 import { useRoutes } from "react-router";
 import AddProduct from "@/pages/AddProduct";
 import CreateDiscount from "@/pages/createDiscount";
+import Categories from "@/pages/categories";
+import Brands from "@/pages/brands";
 const privateRoutes = [
   {
     path: "/",
@@ -64,10 +68,10 @@ const privateRoutes = [
               },
               {
                 hide: true,
-                title: 'Products',
-                path: '/products/add',
-                element:<AddProduct/>
-              }
+                title: "Products",
+                path: "/products/add",
+                element: <AddProduct />,
+              },
             ],
           },
           {
@@ -86,6 +90,19 @@ const privateRoutes = [
                 element: <CustomerView />,
               },
             ],
+          },
+
+          {
+            title: "Categories",
+            icon: ChartColumnStackedIcon,
+            path: "/admin/categories",
+            element: <Categories />,
+          },
+          {
+            title: "Brands",
+            icon: BookmarkIcon,
+            path: "/admin/brands",
+            element: <Brands />,
           },
 
           {
