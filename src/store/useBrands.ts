@@ -1,4 +1,9 @@
-import { createBrand, deleteBrand, getBrands } from "@/api/brandsApi";
+import {
+  createBrand,
+  deleteBrand,
+  getBrands,
+  patchBrand,
+} from "@/api/brandsApi";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 
 export function useBrandsService() {
@@ -32,10 +37,18 @@ export function useBrandsService() {
         queryClient.invalidateQueries({ queryKey: ["brands"] });
       },
     });
-
+  const usePatchBrand = () =>
+    useMutation({
+      mutationFn: ({ id, data }: { id: string; data: any }) =>
+        patchBrand(id, data),
+      onSuccess: () => {
+        queryClient.invalidateQueries({ queryKey: ["brands"] });
+      },
+    });
   return {
     useGetBrands,
     useCreateBrand,
     useDeleteBrand,
+    usePatchBrand,
   };
 }

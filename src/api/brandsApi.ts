@@ -31,3 +31,11 @@ export const deleteBrand = async (
     throw error.response.data;
   }
 };
+export const patchBrand= async (id: string, data: any): Promise<any | null> => {
+  try {
+    const response = await axiosInstance.patch(`/admin/brands/${id}/status`, data);
+    return response.data;
+  } catch (error: any) {
+    throw error.response.data;
+  }
+};

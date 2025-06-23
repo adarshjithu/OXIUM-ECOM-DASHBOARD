@@ -4,6 +4,7 @@ import {
   getCategories,
   createCategory,
   deleteCategory,
+  patchCategory,
 } from "@/api/categoriesApi";
 
 export function useCategoriesService() {
@@ -37,10 +38,18 @@ export function useCategoriesService() {
         queryClient.invalidateQueries({ queryKey: ["categories"] });
       },
     });
-
+  const usePatchCategory = () =>
+    useMutation({
+      mutationFn: ({ id, data }: { id: string; data: any }) =>
+        patchCategory(id, data),
+      onSuccess: () => {
+        queryClient.invalidateQueries({ queryKey: ["categories"] });
+      },
+    });
   return {
     useGetCategories,
     useCreateCategory,
     useDeleteCategory,
+    usePatchCategory,
   };
 }

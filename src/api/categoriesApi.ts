@@ -31,3 +31,11 @@ export const deleteCategory = async (
     throw error.response.data;
   }
 };
+export const patchCategory= async (id: string, data: any): Promise<any | null> => {
+  try {
+    const response = await axiosInstance.patch(`/admin/categories/${id}/status`, data);
+    return response.data;
+  } catch (error: any) {
+    throw error.response.data;
+  }
+};
