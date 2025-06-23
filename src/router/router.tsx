@@ -21,6 +21,8 @@ import AddProduct from "@/pages/AddProduct";
 import CreateDiscount from "@/pages/createDiscount";
 import Categories from "@/pages/categories";
 import Brands from "@/pages/brands";
+import Login from "@/pages/Login";
+
 const privateRoutes = [
   {
     path: "/",
@@ -148,7 +150,7 @@ const privateRoutes = [
 const publicRoutes = [
   {
     path: "/login",
-    element: <div>Login</div>,
+    element: <Login />,
   },
   {
     path: "/register",
