@@ -14,7 +14,6 @@ import {
   ArrowDownWideNarrow,
   ChevronLeft,
   ChevronRight,
-  RefreshCw,
   Settings2,
 } from "lucide-react";
 import { useState } from "react";
@@ -25,7 +24,7 @@ export default function Customers() {
   const [limit] = useState(10);
   const [sortOrder, setSortOrder] = useState("asc");
   const { useGetCustomers } = useCustomerService();
-  const { data, isLoading, isError, refetch } = useGetCustomers({
+  const { data, isLoading, isError } = useGetCustomers({
     page,
     limit,
     sortOrder,
@@ -53,13 +52,13 @@ export default function Customers() {
           >
             Sort <ArrowDownWideNarrow className="ml-2 h-4 w-4" />
           </Button>
-          <Button
+          {/* <Button
             variant="outline"
             className="bg-[linear-gradient(180deg,_#0D2C8D_0%,_#2948AA_100%)] text-white hover:text-white"
             onClick={() => refetch()}
           >
             <RefreshCw className="h-4 w-4" />
-          </Button>
+          </Button> */}
         </div>
       </div>
 
