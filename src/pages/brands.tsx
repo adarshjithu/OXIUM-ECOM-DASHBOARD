@@ -171,7 +171,7 @@ export default function Brands() {
                           ></div>
                         </label>
                         <PenLine
-                          onClick={() => navigate(`/brand/edit/${i._id}`)}
+                          // onClick={() => navigate(`/brand/edit/${i._id}`)}
                           className="h-4 w-4 cursor-pointer"
                           strokeWidth={1.25}
                         />

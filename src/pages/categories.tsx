@@ -168,9 +168,9 @@ const[addCategoryOpen, setAddCategoryOpen] = useState(false);
                         ></div>
                       </label>
                       <PenLine
-                        onClick={() =>
-                          navigate(`/category/edit/${category._id}`)
-                        }
+                        // onClick={() =>
+                        //   navigate(`/category/edit/${category._id}`)
+                        // }
                         className="h-4 w-4 cursor-pointer"
                         strokeWidth={1.25}
                       />
