@@ -20,7 +20,6 @@ import {
   Trash2,
 } from "lucide-react";
 import { useState } from "react";
-import { useNavigate } from "react-router";
 
 export default function Categories() {
   const [page, setPage] = useState(1);
@@ -36,7 +35,6 @@ const[addCategoryOpen, setAddCategoryOpen] = useState(false);
   const { mutate: deleteCategory } = useDeleteCategory();
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<string | null>(null);
-  const navigate = useNavigate();
   const categories = data?.data || [];
   const pagination = data?.pagination || {};
   const totalCount = pagination.total || 0;

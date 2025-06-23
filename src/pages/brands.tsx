@@ -20,8 +20,6 @@ import {
 } from "lucide-react";
 import moment from "moment";
 import { useState } from "react";
-import { useNavigate } from "react-router";
-
 export default function Brands() {
   const [page, setPage] = useState(1);
   const [limit] = useState(10);
@@ -37,7 +35,6 @@ export default function Brands() {
   const { mutate: deleteBrand } = useDeleteBrand();
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<string | null>(null);
-  const navigate = useNavigate();
   const brands = data?.data || [];
   const pagination = data?.pagination || {};
   const totalCount = pagination.totalCount || 0;
