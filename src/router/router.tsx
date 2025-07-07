@@ -15,7 +15,6 @@ import {
   ChartColumnStackedIcon,
   BookmarkIcon,
   Users,
-  FileDigit,
   Layers,
   LucideFileDigit,
 } from "lucide-react";

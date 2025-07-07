@@ -27,15 +27,15 @@ export default function Collections() {
   const {
     useGetCollections,
     useDeleteCollection,
-    usePatchCollection,
+    // usePatchCollection,
     useGetCollectionById,
   } = useCollectionService();
-  const { mutate: patchCollection } = usePatchCollection();
+  // const { mutate: patchCollection } = usePatchCollection();
   const { data, isLoading, isError } = useGetCollections({
     page,
     limit,
   });
-  const { data: editCollectionData, isLoading: isEditLoading } =
+  const { data: editCollectionData } =
     useGetCollectionById(editCollectionId || "");
   const { mutate: deleteCollection } = useDeleteCollection();
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
