@@ -16,6 +16,7 @@ import {
   BookmarkIcon,
   Users,
   FileDigit,
+  Layers,
   LucideFileDigit,
 } from "lucide-react";
 import { useRoutes } from "react-router";
@@ -25,6 +26,7 @@ import Categories from "@/pages/categories";
 import Brands from "@/pages/brands";
 import Login from "@/pages/Login";
 import Attributes from "@/pages/attributes";
+import Collections from "@/pages/collections";
 
 const privateRoutes = [
   {
@@ -91,12 +93,17 @@ const privateRoutes = [
             path: "/customer/:id",
             element: <CustomerView />,
           },
-
           {
             title: "Categories",
             icon: ChartColumnStackedIcon,
             path: "/admin/categories",
             element: <Categories />,
+          },
+          {
+            title: "Collections",
+            icon: Layers,
+            path: "/admin/collections",
+            element: <Collections />,
           },
           {
             title: "Brands",

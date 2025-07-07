@@ -44,9 +44,8 @@ export default function Attributes() {
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<string | null>(null);
   const attributes = data?.data || [];
-  const pagination = data?.pagination || {};
-  const totalCount = pagination.total || 0;
-  const totalPages = pagination.totalPages || 1;
+  const totalCount = data?.count || 0;
+  const totalPages = data?.totalPages || 1;
   const handleDeleteConfirm = (reason: string) => {
     if (deleteTarget) {
       deleteAttribute({ id: deleteTarget, deletionReason: reason });
