@@ -26,6 +26,7 @@ import Brands from "@/pages/brands";
 import Login from "@/pages/Login";
 import Attributes from "@/pages/attributes";
 import Collections from "@/pages/collections";
+import AddCollection from "@/pages/AddCollection";
 
 const privateRoutes = [
   {
@@ -103,6 +104,13 @@ const privateRoutes = [
             icon: Layers,
             path: "/admin/collections",
             element: <Collections />,
+          },
+          {
+            hide: true,
+            title: "Collections",
+            icon: Layers,
+            path: "/collections/add",
+            element: <AddCollection />,
           },
           {
             title: "Brands",
