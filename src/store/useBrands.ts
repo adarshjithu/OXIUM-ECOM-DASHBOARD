@@ -1,6 +1,8 @@
 import {
   createBrand,
   deleteBrand,
+  editBrand,
+  getBrandById,
   getBrands,
   patchBrand,
 } from "@/api/brandsApi";
@@ -45,10 +47,27 @@ export function useBrandsService() {
         queryClient.invalidateQueries({ queryKey: ["brands"] });
       },
     });
+  const useGetBrandById = (id: string) =>
+    useQuery({
+      queryKey: ["brand", id],
+      queryFn: () => getBrandById(id),
+      enabled: !!id,
+      staleTime: 0,
+    });
+  const useEditBrand = () =>
+    useMutation({
+      mutationFn: ({ id, data }: { id: string; data: any }) =>
+        editBrand(id, data),
+      onSuccess: () => {
+        queryClient.invalidateQueries({ queryKey: ["brands"] });
+      },
+    });
   return {
     useGetBrands,
     useCreateBrand,
     useDeleteBrand,
     usePatchBrand,
+    useGetBrandById,
+    useEditBrand,
   };
 }

@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import type { ChangeEvent, FormEvent } from "react";
 import { Button } from "./ui/button";
 import { Input } from "./ui/input";
@@ -8,9 +8,12 @@ import { useBrandsService } from "@/store/useBrands";
 interface AddBrandProps {
   onClose: () => void;
   onSave?: (data: BrandForm) => void;
+  initialData?: Partial<BrandForm>;
+  isEdit?: boolean;
 }
 
 interface BrandForm {
+  _id?: string;
   name: string;
   image: File | null;
   isActive: boolean;
@@ -22,11 +25,26 @@ const initialForm: BrandForm = {
   isActive: true,
 };
 
-const AddBrand: React.FC<AddBrandProps> = ({ onClose, onSave }) => {
+const AddBrand: React.FC<AddBrandProps> = ({
+  onClose,
+  onSave,
+  initialData,
+  isEdit,
+}) => {
   const [form, setForm] = useState<BrandForm>(initialForm);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
-  const { useCreateBrand } = useBrandsService();
+  const { useCreateBrand, useEditBrand } = useBrandsService();
   const { mutate: createBrand } = useCreateBrand();
+  const { mutate: editBrand } = useEditBrand();
+  useEffect(() => {
+    if (initialData) {
+      setForm({
+        name: initialData.name || "",
+        image: null,
+        isActive: initialData.isActive ?? true,
+      });
+    }
+  }, [initialData]);
   const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
     const { name, value, type, checked, files } = e.target;
     if (type === "checkbox") {
@@ -47,7 +65,11 @@ const AddBrand: React.FC<AddBrandProps> = ({ onClose, onSave }) => {
       formData.append("image", form.image);
     }
     formData.append("isActive", form.isActive.toString());
-    createBrand(formData);
+    if (isEdit && initialData?._id) {
+      editBrand({ id: initialData._id, data: formData });
+    } else {
+      createBrand(formData);
+    }
     if (onSave) onSave(form);
     onClose();
   };
@@ -144,9 +166,8 @@ const AddBrand: React.FC<AddBrandProps> = ({ onClose, onSave }) => {
     "
               ></div>
             </label>
-
-           
-          </div> <span className="text-xs text-gray-500">Default ON (active)</span>
+          </div>{" "}
+          <span className="text-xs text-gray-500">Default ON (active)</span>
         </div>
         <div className="flex justify-end gap-2 mt-auto">
           <Button variant={"outline"} onClick={onClose}>

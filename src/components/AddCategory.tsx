@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import type { ChangeEvent, FormEvent } from "react";
 import { Button } from "./ui/button";
 import { Input } from "./ui/input";
@@ -8,9 +8,12 @@ import { useCategoriesService } from "@/store/useCategories";
 interface AddCategoryProps {
   onClose: () => void;
   onSave?: (data: CategoryForm) => void;
+  initialData?: Partial<CategoryForm>;
+  isEdit?: boolean;
 }
 
 interface CategoryForm {
+  _id?: string;
   name: string;
   image: File | null;
   isActive: boolean;
@@ -22,11 +25,26 @@ const initialForm: CategoryForm = {
   isActive: true,
 };
 
-const AddCategory: React.FC<AddCategoryProps> = ({ onClose, onSave }) => {
+const AddCategory: React.FC<AddCategoryProps> = ({
+  onClose,
+  onSave,
+  initialData,
+  isEdit,
+}) => {
   const [form, setForm] = useState<CategoryForm>(initialForm);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
-  const { useCreateCategory} = useCategoriesService();
-  const { mutate: createCategory} = useCreateCategory();
+  const { useCreateCategory, useEditCategory } = useCategoriesService();
+  const { mutate: createCategory } = useCreateCategory();
+  const { mutate: editCategory } = useEditCategory();
+  useEffect(() => {
+    if (initialData) {
+      setForm({
+        name: initialData.name || "",
+        image: null,
+        isActive: initialData.isActive ?? true,
+      });
+    }
+  }, [initialData]);
   const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
     const { name, value, type, checked, files } = e.target;
     if (type === "checkbox") {
@@ -47,7 +65,13 @@ const AddCategory: React.FC<AddCategoryProps> = ({ onClose, onSave }) => {
       formData.append("image", form.image);
     }
     formData.append("isActive", form.isActive.toString());
-    createCategory(formData);
+
+    if (isEdit && initialData?._id) {
+      editCategory({ id: initialData._id, data: formData });
+    } else {
+      createCategory(formData);
+    }
+
     if (onSave) onSave(form);
     onClose();
   };
@@ -144,9 +168,8 @@ const AddCategory: React.FC<AddCategoryProps> = ({ onClose, onSave }) => {
     "
               ></div>
             </label>
-
-           
-          </div> <span className="text-xs text-gray-500">Default ON (active)</span>
+          </div>{" "}
+          <span className="text-xs text-gray-500">Default ON (active)</span>
         </div>
         <div className="flex justify-end gap-2 mt-auto">
           <Button variant={"outline"} onClick={onClose}>

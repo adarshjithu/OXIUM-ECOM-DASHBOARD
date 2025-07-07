@@ -31,9 +31,31 @@ export const deleteBrand = async (
     throw error.response.data;
   }
 };
-export const patchBrand= async (id: string, data: any): Promise<any | null> => {
+export const patchBrand = async (
+  id: string,
+  data: any
+): Promise<any | null> => {
   try {
-    const response = await axiosInstance.patch(`/admin/brands/${id}/status`, data);
+    const response = await axiosInstance.patch(
+      `/admin/brands/${id}/status`,
+      data
+    );
+    return response.data;
+  } catch (error: any) {
+    throw error.response.data;
+  }
+};
+export const getBrandById = async (id: string): Promise<any | null> => {
+  try {
+    const response = await axiosInstance.get(`/admin/brands/${id}`);
+    return response.data;
+  } catch (error: any) {
+    throw error.response.data;
+  }
+};
+export const editBrand = async (id: string, data: any): Promise<any | null> => {
+  try {
+    const response = await axiosInstance.put(`/admin/brands/${id}`, data);
     return response.data;
   } catch (error: any) {
     throw error.response.data;

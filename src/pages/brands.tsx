@@ -23,15 +23,20 @@ import { useState } from "react";
 export default function Brands() {
   const [page, setPage] = useState(1);
   const [limit] = useState(10);
+  const [editBrandId, setEditBrandId] = useState<string | null>(null);
   const [addBrandOpen, setAddBrandOpen] = useState(false);
 
-  const { useGetBrands, useDeleteBrand, usePatchBrand } = useBrandsService();
+  const { useGetBrands, useDeleteBrand, usePatchBrand, useGetBrandById } =
+    useBrandsService();
   const { mutate: patchBrand } = usePatchBrand();
 
   const { data, isLoading, isError } = useGetBrands({
     page,
     limit,
   });
+  const { data: editBrandData, isLoading: isEditLoading } = useGetBrandById(
+    editBrandId || ""
+  );
   const { mutate: deleteBrand } = useDeleteBrand();
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<string | null>(null);
@@ -151,24 +156,14 @@ export default function Brands() {
                             }
                             className="sr-only peer"
                           />
-                          <div
-                            className="w-10 h-5 bg-gray-200 
-        rounded-full 
-        transition-all
-        peer-checked:bg-[linear-gradient(180deg,#0D2C8D_0%,#2948AA_100%)]
-      "
-                          ></div>
-                          <div
-                            className="
-        absolute left-[1px] top-[2px]
-        bg-white w-4 h-4 rounded-full shadow 
-        transition-all
-        peer-checked:translate-x-5
-      "
-                          ></div>
+                          <div className="w-10 h-5 bg-gray-200 rounded-full transition-all peer-checked:bg-[linear-gradient(180deg,#0D2C8D_0%,#2948AA_100%)]"></div>
+                          <div className="absolute left-[1px] top-[2px] bg-white w-4 h-4 rounded-full shadow transition-all peer-checked:translate-x-5"></div>
                         </label>
                         <PenLine
-                          // onClick={() => navigate(`/brand/edit/${i._id}`)}
+                          onClick={() => {
+                            setEditBrandId(i._id);
+                            setAddBrandOpen(true);
+                          }}
                           className="h-4 w-4 cursor-pointer"
                           strokeWidth={1.25}
                         />
@@ -220,7 +215,14 @@ export default function Brands() {
       </div>
       {addBrandOpen && (
         <div className="fixed top-0 right-0 z-50 h-full w-full max-w-xl bg-white rounded-l-lg shadow-lg overflow-y-auto">
-          <AddBrand onClose={() => setAddBrandOpen(false)} />
+          <AddBrand
+            onClose={() => {
+              setAddBrandOpen(false);
+              setEditBrandId(null);
+            }}
+            initialData={editBrandData?.data}
+            isEdit={!!editBrandId}
+          />
         </div>
       )}
     </div>

@@ -15,6 +15,7 @@ import {
   ChartColumnStackedIcon,
   BookmarkIcon,
   Users,
+  FileDigit,
 } from "lucide-react";
 import { useRoutes } from "react-router";
 import AddProduct from "@/pages/AddProduct";
@@ -22,6 +23,7 @@ import CreateDiscount from "@/pages/createDiscount";
 import Categories from "@/pages/categories";
 import Brands from "@/pages/brands";
 import Login from "@/pages/Login";
+import Attributes from "@/pages/attributes";
 
 const privateRoutes = [
   {
@@ -100,6 +102,12 @@ const privateRoutes = [
             icon: BookmarkIcon,
             path: "/admin/brands",
             element: <Brands />,
+          },
+          {
+            title: "Attributes",
+            icon: FileDigit,
+            path: "/admin/attributes",
+            element: <Attributes />,
           },
 
           {

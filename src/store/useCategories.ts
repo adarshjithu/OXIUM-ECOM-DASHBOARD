@@ -1,10 +1,11 @@
-
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   getCategories,
   createCategory,
   deleteCategory,
   patchCategory,
+  getCategoryById,
+  editCategory,
 } from "@/api/categoriesApi";
 
 export function useCategoriesService() {
@@ -46,10 +47,27 @@ export function useCategoriesService() {
         queryClient.invalidateQueries({ queryKey: ["categories"] });
       },
     });
+  const useGetCategoryById = (id: string) =>
+    useQuery({
+      queryKey: ["category", id],
+      queryFn: () => getCategoryById(id),
+      enabled: !!id,
+      staleTime: 0,
+    });
+  const useEditCategory = () =>
+    useMutation({
+      mutationFn: ({ id, data }: { id: string; data: any }) =>
+        editCategory(id, data),
+      onSuccess: () => {
+        queryClient.invalidateQueries({ queryKey: ["categories"] });
+      },
+    });
   return {
     useGetCategories,
     useCreateCategory,
     useDeleteCategory,
     usePatchCategory,
+    useGetCategoryById,
+    useEditCategory,
   };
 }
