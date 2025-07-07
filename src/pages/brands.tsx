@@ -34,9 +34,7 @@ export default function Brands() {
     page,
     limit,
   });
-  const { data: editBrandData, isLoading: isEditLoading } = useGetBrandById(
-    editBrandId || ""
-  );
+  const { data: editBrandData } = useGetBrandById(editBrandId || "");
   const { mutate: deleteBrand } = useDeleteBrand();
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<string | null>(null);

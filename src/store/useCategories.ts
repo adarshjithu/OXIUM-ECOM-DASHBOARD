@@ -7,6 +7,7 @@ import {
   getCategoryById,
   editCategory,
 } from "@/api/categoriesApi";
+import toast from "react-hot-toast";
 
 export function useCategoriesService() {
   const queryClient = useQueryClient();
@@ -22,7 +23,11 @@ export function useCategoriesService() {
     useMutation({
       mutationFn: createCategory,
       onSuccess: () => {
+        toast.success("Category created successfully");
         queryClient.invalidateQueries({ queryKey: ["categories"] });
+      },
+      onError: (error: any) => {
+        toast.error(error?.message);
       },
     });
 
@@ -36,7 +41,11 @@ export function useCategoriesService() {
         deletionReason: string;
       }) => deleteCategory(id, deletionReason),
       onSuccess: () => {
+        toast.success("Category deleted successfully");
         queryClient.invalidateQueries({ queryKey: ["categories"] });
+      },
+      onError: (error: any) => {
+        toast.error(error?.message);
       },
     });
   const usePatchCategory = () =>
@@ -44,7 +53,11 @@ export function useCategoriesService() {
       mutationFn: ({ id, data }: { id: string; data: any }) =>
         patchCategory(id, data),
       onSuccess: () => {
+        toast.success("Category updated successfully");
         queryClient.invalidateQueries({ queryKey: ["categories"] });
+      },
+      onError: (error: any) => {
+        toast.error(error?.message);
       },
     });
   const useGetCategoryById = (id: string) =>
@@ -59,7 +72,11 @@ export function useCategoriesService() {
       mutationFn: ({ id, data }: { id: string; data: any }) =>
         editCategory(id, data),
       onSuccess: () => {
+        toast.success("Category updated successfully");
         queryClient.invalidateQueries({ queryKey: ["categories"] });
+      },
+      onError: (error: any) => {
+        toast.error(error?.message);
       },
     });
   return {

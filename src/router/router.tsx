@@ -16,6 +16,7 @@ import {
   BookmarkIcon,
   Users,
   FileDigit,
+  LucideFileDigit,
 } from "lucide-react";
 import { useRoutes } from "react-router";
 import AddProduct from "@/pages/AddProduct";
@@ -105,7 +106,7 @@ const privateRoutes = [
           },
           {
             title: "Attributes",
-            icon: FileDigit,
+            icon: LucideFileDigit,
             path: "/admin/attributes",
             element: <Attributes />,
           },

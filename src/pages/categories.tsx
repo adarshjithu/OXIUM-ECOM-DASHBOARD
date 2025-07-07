@@ -37,8 +37,7 @@ export default function Categories() {
     page,
     limit,
   });
-  const { data: editCategoryData, isLoading: isEditLoading } =
-    useGetCategoryById(editCategoryId || "");
+  const { data: editCategoryData } = useGetCategoryById(editCategoryId || "");
   const { mutate: deleteCategory } = useDeleteCategory();
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<string | null>(null);
@@ -56,7 +55,6 @@ export default function Categories() {
   const contentOpacity = addCategoryOpen
     ? "opacity-50 pointer-events-none"
     : "";
-  console.log("categories", editCategoryData);
   return (
     <div className="w-full">
       <div className={`transition-opacity duration-300 ${contentOpacity}`}>

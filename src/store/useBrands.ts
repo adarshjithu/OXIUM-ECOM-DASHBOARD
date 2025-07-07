@@ -7,6 +7,7 @@ import {
   patchBrand,
 } from "@/api/brandsApi";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import toast from "react-hot-toast";
 
 export function useBrandsService() {
   const queryClient = useQueryClient();
@@ -22,7 +23,11 @@ export function useBrandsService() {
     useMutation({
       mutationFn: createBrand,
       onSuccess: () => {
+        toast.success("Brand created successfully");
         queryClient.invalidateQueries({ queryKey: ["brands"] });
+      },
+      onError: (error: any) => {
+        toast.error(error?.message);
       },
     });
 
@@ -36,7 +41,11 @@ export function useBrandsService() {
         deletionReason: string;
       }) => deleteBrand(id, deletionReason),
       onSuccess: () => {
+        toast.success("Brand deleted successfully");
         queryClient.invalidateQueries({ queryKey: ["brands"] });
+      },
+      onError: (error: any) => {
+        toast.error(error?.message);
       },
     });
   const usePatchBrand = () =>
@@ -44,7 +53,11 @@ export function useBrandsService() {
       mutationFn: ({ id, data }: { id: string; data: any }) =>
         patchBrand(id, data),
       onSuccess: () => {
+        toast.success("Brand updated successfully");
         queryClient.invalidateQueries({ queryKey: ["brands"] });
+      },
+      onError: (error: any) => {
+        toast.error(error?.message);
       },
     });
   const useGetBrandById = (id: string) =>
@@ -59,7 +72,11 @@ export function useBrandsService() {
       mutationFn: ({ id, data }: { id: string; data: any }) =>
         editBrand(id, data),
       onSuccess: () => {
+        toast.success("Brand updated successfully");
         queryClient.invalidateQueries({ queryKey: ["brands"] });
+      },
+      onError: (error: any) => {
+        toast.error(error?.message);
       },
     });
   return {
