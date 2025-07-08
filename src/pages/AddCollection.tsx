@@ -55,7 +55,14 @@ function AddCollection() {
               <SelectTrigger id="sortOrder">
                 <SelectValue placeholder="Select" />
               </SelectTrigger>
-              <SelectContent></SelectContent>
+              <SelectContent>manual</SelectContent>
+              <SelectContent>created-descending</SelectContent>
+              <SelectContent>created-ascending</SelectContent>
+              <SelectContent>best-selling</SelectContent>
+              <SelectContent>title-ascending</SelectContent>
+              <SelectContent>title-descending</SelectContent>
+              <SelectContent>price-ascending</SelectContent>
+              <SelectContent>price-descending</SelectContent>
             </Select>
           </div>
         </div>

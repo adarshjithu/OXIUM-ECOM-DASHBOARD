@@ -2,14 +2,25 @@ import { useState } from "react";
 import { Eye, EyeOff } from "lucide-react";
 import Ecom from "../assets/Ecom.svg";
 import Admin from "../assets/admin.png";
+import { login } from "@/api/authApi";
+import { useNavigate } from "react-router";
 
 export default function Login() {
   const [showPassword, setShowPassword] = useState(false);
-  const [email, setEmail] = useState("");
+  const [credential, setCredential] = useState("");
   const [password, setPassword] = useState("");
+  const navigation = useNavigate();
 
   const togglePasswordVisibility = () => {
     setShowPassword(!showPassword);
+  };
+
+  const handleLogin = async () => {
+    const response = await login({ credential, password });
+    if (response.success) {
+      localStorage.setItem("accessToken", response.tocken);
+      navigation("/admin/collections");
+    }
   };
 
   return (
@@ -54,8 +65,8 @@ export default function Login() {
                   <input
                     type="email"
                     id="email"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
+                    value={credential}
+                    onChange={(e) => setCredential(e.target.value)}
                     placeholder="Enter email"
                     className="w-full px-4 py-2 border border-[#E4E4E7] bg-[#FFFFFF] rounded-lg placeholder:text-xs"
                   />
@@ -99,7 +110,7 @@ export default function Login() {
 
                 {/* Sign In Button */}
                 <button
-                  onClick={() => console.log("Sign in clicked")}
+                  onClick={handleLogin}
                   className="w-full bg-[#0D2C8D] text-white py-2 px-4 rounded-lg text-sm font-medium"
                 >
                   Sign In
