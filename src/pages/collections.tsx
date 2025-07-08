@@ -25,20 +25,15 @@ export default function Collections() {
   const navigate = useNavigate();
   const [page, setPage] = useState(1);
   const [limit] = useState(10);
-  const [editCollectionId, setEditCollectionId] = useState<string | null>(null);
   const {
     useGetCollections,
     useDeleteCollection,
-    // usePatchCollection,
-    useGetCollectionById,
   } = useCollectionService();
   // const { mutate: patchCollection } = usePatchCollection();
   const { data, isLoading, isError } = useGetCollections({
     page,
     limit,
   });
-  const { data: editCollectionData } =
-    useGetCollectionById(editCollectionId || "");
   const { mutate: deleteCollection } = useDeleteCollection();
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<string | null>(null);
@@ -138,9 +133,9 @@ export default function Collections() {
                     <TableCell className="border-r">
                       <div className="flex flex-row items-center  gap-x-2">
                         <PenLine
-                          onClick={() => {
-                            setEditCollectionId(collection._id || "");
-                          }}
+                          // onClick={() => {
+                          //   setEditCollectionId(collection._id || "");
+                          // }}
                           className="h-4 w-4 cursor-pointer"
                           strokeWidth={1.25}
                         />

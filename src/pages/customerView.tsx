@@ -1,6 +1,4 @@
 import CustomerCard from "@/components/customer/customerCard";
-import OrderTable from "@/components/customer/orderTable";
-import TransactionTable from "@/components/customer/TransactionTable";
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -87,8 +85,8 @@ export default function customerView() {
       {activeTab === "summary" && (
         <CustomerCard customer={customer} isLoading={isLoading} />
       )}
-      {activeTab === "orders" && <OrderTable />}
-      {activeTab === "transactions" && <TransactionTable />}
+      {/* {activeTab === "orders" && <OrderTable />}
+      {activeTab === "transactions" && <TransactionTable />} */}
     </div>
   );
 }
