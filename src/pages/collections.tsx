@@ -19,8 +19,10 @@ import {
   Trash2,
 } from "lucide-react";
 import { useState } from "react";
+import { useNavigate } from "react-router";
 
 export default function Collections() {
+  const navigate = useNavigate();
   const [page, setPage] = useState(1);
   const [limit] = useState(10);
   const [editCollectionId, setEditCollectionId] = useState<string | null>(null);
@@ -68,6 +70,15 @@ export default function Collections() {
             </Button>
             <Button variant="outline">
               Sort <ArrowDownWideNarrow className="ml-2 h-4 w-4" />
+            </Button>
+            <Button
+              variant="outline"
+              className="bg-[linear-gradient(180deg,_#0D2C8D_0%,_#2948AA_100%)] text-white hover:text-white"
+              onClick={() => {
+                navigate("/collections/add");
+              }}
+            >
+              Create new Collection
             </Button>
           </div>
         </div>
