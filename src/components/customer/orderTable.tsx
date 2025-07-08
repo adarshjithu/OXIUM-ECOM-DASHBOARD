@@ -8,13 +8,13 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { useOrder } from "@/store/useOrder";
+import { useOrderService } from "@/store/useOrders";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useState } from "react";
 
 export default function OrderTable() {
-  const { getOrders } = useOrder();
-  const { data, isLoading, isError } = getOrders();
+  const { useGetOrders } = useOrderService();
+  const { data, isLoading, isError } = useGetOrders();
   const orders = data?.data || [];
   const totalCount = data?.totalCount || 0;
 

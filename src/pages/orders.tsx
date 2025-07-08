@@ -1,5 +1,6 @@
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+
 import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
 import {
   Table,
   TableBody,
@@ -8,47 +9,32 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { useOrder } from "@/store/useOrder";
 import {
   ArrowDownWideNarrow,
   ChevronLeft,
   ChevronRight,
   Settings2,
 } from "lucide-react";
+import moment from "moment";
 import { useState } from "react";
-
+import { useOrderService } from "@/store/useOrders";
 export default function Orders() {
-  const { getOrders } = useOrder();
-  const { data, isLoading, isError } = getOrders();
-  const orders = data?.data || [];
-  const totalCount = data?.totalCount || 0;
+  const [page, setPage] = useState(1);
+  const [limit] = useState(10);
 
-  const [selectedRows, setSelectedRows] = useState<Record<string, boolean>>({});
+  const { useGetOrders } = useOrderService();
 
-  const selectedCount = Object.values(selectedRows).filter(Boolean).length;
+  const { data, isLoading, isError } = useGetOrders({
+    page,
+    limit,
+  });
 
-  const toggleRow = (id: string) => {
-    setSelectedRows((prev) => ({
-      ...prev,
-      [id]: !prev[id],
-    }));
-  };
+  const orders = data?.orders || [];
+  const totalCount = data?.total || 0;
+  const totalPages = data?.pages || 1;
 
-  const toggleAll = () => {
-    if (selectedCount === orders.length) {
-      setSelectedRows({});
-    } else {
-      const newSelected: Record<string, boolean> = {};
-      orders.forEach((order) => {
-        newSelected[order.id] = true;
-      });
-      setSelectedRows(newSelected);
-    }
-  };
-const [activeTab, setActiveTab] = useState("all");
-  
- 
+  const [activeTab, setActiveTab] = useState("all");
+
   const statusOptions = [
     { value: "all", label: "All" },
     { value: "unfullfilled", label: "Unfullfilled" },
@@ -60,11 +46,28 @@ const [activeTab, setActiveTab] = useState("all");
     { value: "cancelled", label: "Cancelled" },
     { value: "failed", label: "Failed" },
   ];
+  const getStatusColor = (status: string) => {
+    switch (status?.toLowerCase()) {
+      case "paid":
+        return "bg-[#E5FFED] text-[#0C9B3C]";
+      case "pending":
+        return "bg-[#FFF7E6] text-[#D48806]";
+      case "return_requested":
+        return "bg-[#FFF2E8] text-[#D4380D]";
+      case "shipped":
+        return "bg-[#E6FFFB] text-[#08979C]";
+      case "processing":
+        return "bg-[#E6F4FF] text-[#096DD9]";
+      default:
+        return "bg-gray-400";
+    }
+  };
+
   return (
     <div className="w-full">
-       <Tabs 
-        defaultValue="all" 
-        value={activeTab} 
+      <Tabs
+        defaultValue="all"
+        value={activeTab}
         onValueChange={setActiveTab}
         className="w-full"
       >
@@ -72,8 +75,8 @@ const [activeTab, setActiveTab] = useState("all");
           <div className="overflow-x-auto pb-2 -mb-2">
             <TabsList className="h-auto flex-wrap sm:flex-nowrap ">
               {statusOptions.map((status) => (
-                <TabsTrigger 
-                  key={status.value} 
+                <TabsTrigger
+                  key={status.value}
                   value={status.value}
                   className="px-3 py-1.5 whitespace-nowrap text-sm"
                 >
@@ -84,12 +87,12 @@ const [activeTab, setActiveTab] = useState("all");
           </div>
         </div>
       </Tabs>
-      <div className="flex items-start justify-between py-4 pt-7">
+      <div className="flex items-start justify-between py-4 ">
         <div className="flex flex-col">
           <span className="text-sm font-medium text-[#4E575C]">
             Total Orders
           </span>
-          <span className="text-sm  text-[#09090B]">24</span>{" "}
+          <span className="text-sm  text-[#09090B]">{totalCount}</span>
         </div>
         <div className="flex gap-2">
           <Button variant="outline">
@@ -105,72 +108,63 @@ const [activeTab, setActiveTab] = useState("all");
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead className="w-10 border-r text-center">
-                <Checkbox
-                  checked={selectedCount === orders.length && orders.length > 0}
-                  onCheckedChange={toggleAll}
-                  disabled={orders.length === 0}
-                  aria-label="Select all"
-                />
-              </TableHead>
-              <TableHead className="border-r">Order ID</TableHead>
+              <TableHead className="border-r"> Order ID</TableHead>
+              <TableHead className="border-r">Date & Time</TableHead>
               <TableHead className="border-r">Customer</TableHead>
-              <TableHead className="border-r">Amount</TableHead>
-              <TableHead className="border-r">Status</TableHead>
-              <TableHead>Date</TableHead>
+              <TableHead className="border-r">Items</TableHead>
+              <TableHead className="border-r">Total</TableHead>
+              <TableHead className="border-r">Payment Status</TableHead>
+              <TableHead className="border-r">Order Status</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {isLoading ? (
               <TableRow>
-                <TableCell colSpan={6} className="text-center">
+                <TableCell colSpan={7} className="text-center">
                   Loading...
                 </TableCell>
               </TableRow>
             ) : isError ? (
               <TableRow>
-                <TableCell colSpan={6} className="text-center text-red-500">
-                  Failed to load orders.
+                <TableCell colSpan={7} className="text-center text-red-500">
+                  Failed to load data
                 </TableCell>
               </TableRow>
             ) : orders.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={6} className="text-center">
+                <TableCell colSpan={7} className="text-center">
                   No results.
                 </TableCell>
               </TableRow>
             ) : (
-              orders.map((order) => (
-                <TableRow key={order.id}>
-                  <TableCell className="py-2  border-r text-center">
-                    <Checkbox
-                      checked={!!selectedRows[order.id]}
-                      onCheckedChange={() => toggleRow(order.id)}
-                      aria-label={`Select order ${order.id}`}
-                    />
-                  </TableCell>
-                  <TableCell className="border-r">{order.id}</TableCell>
+              orders.map((i: any) => (
+                <TableRow key={i?._id}>
+                  <TableCell className="border-r">{i?.orderNumber}</TableCell>
                   <TableCell className="border-r">
-                    {order.customerName}
+                    {moment(i.createdAt).format("YYYY-MM-DD")}
                   </TableCell>
+                  <TableCell className="border-r">{i?.userId?.name}</TableCell>
                   <TableCell className="border-r">
-                    ${order.totalAmount.toFixed(2)}
+                    item {i?.items?.length}
+                  </TableCell>
+                  <TableCell className="border-r">{i?.totalAmount}</TableCell>
+                  <TableCell className="border-r">
+                    <span
+                      className={`text-[12px] rounded-4xl px-2 py-1 lowercase ${getStatusColor(
+                        i?.paymentDetails?.paymentStatus
+                      )}`}
+                    >
+                      {i?.paymentDetails?.paymentStatus}
+                    </span>
                   </TableCell>
                   <TableCell className="border-r">
                     <span
-                      className={`inline-block px-2 py-1 rounded-full text-xs ${
-                        order.status === "Completed"
-                          ? "bg-green-100 text-green-800"
-                          : order.status === "Pending"
-                          ? "bg-yellow-100 text-yellow-800"
-                          : "bg-red-100 text-red-800"
-                      }`}
+                      className={`text-[12px] rounded-4xl px-2 py-1 lowercase ${getStatusColor(
+                        i?.orderStatus
+                      )}`}
                     >
-                      {order.status}
+                      {i?.orderStatus}
                     </span>
-                  </TableCell>
-                  <TableCell>
-                    {new Date(order.date).toLocaleDateString()}
                   </TableCell>
                 </TableRow>
               ))
@@ -179,15 +173,24 @@ const [activeTab, setActiveTab] = useState("all");
         </Table>
       </div>
       <div className="flex items-center justify-end space-x-2 py-4">
-        <div className="flex-1 text-sm text-muted-foreground">
-          {selectedCount} of {totalCount}{" "}
-          {totalCount === 1 ? "order" : "orders"} selected
-        </div>
         <div className="space-x-2">
-          <Button variant="outline" size="sm">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => setPage((p) => Math.max(1, p - 1))}
+            disabled={page === 1}
+          >
             <ChevronLeft />
           </Button>
-          <Button variant="outline" size="sm">
+          <span className="text-xs px-2">
+            Page {page} of {totalPages}
+          </span>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+            disabled={page === totalPages}
+          >
             <ChevronRight />
           </Button>
         </div>

@@ -1,5 +1,5 @@
 import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
+import moment from "moment";
 import { Separator } from "@/components/ui/separator";
 import { Switch } from "@/components/ui/switch";
 import {
@@ -11,8 +11,8 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useProductService } from "@/store/useProduct";
 
-import { useProduct } from "@/store/useProduct";
 import {
   ArrowDownWideNarrow,
   ChevronLeft,
@@ -24,33 +24,17 @@ import { useState } from "react";
 import { useNavigate } from "react-router";
 
 export default function Products() {
-  const { getProducts } = useProduct();
-  const { data, isLoading, isError } = getProducts();
-  const products = data?.data || [];
-  const totalCount = data?.totalCount || 0;
-const navigate=useNavigate();
-  const [selectedRows, setSelectedRows] = useState<Record<string, boolean>>({});
+  const [page, setPage] = useState(1);
+  const [limit] = useState(10);
+  const { useGetProducts } = useProductService();
+  const { data, isLoading, isError } = useGetProducts({
+    page,limit
+  });
+  const products = data?.data?.products || [];
+  const totalPages = data?.totalPages || 1;
+  const navigate = useNavigate();
 
-  const selectedCount = Object.values(selectedRows).filter(Boolean).length;
 
-  const toggleRow = (id: string) => {
-    setSelectedRows((prev) => ({
-      ...prev,
-      [id]: !prev[id],
-    }));
-  };
-
-  const toggleAll = () => {
-    if (selectedCount === products.length) {
-      setSelectedRows({});
-    } else {
-      const newSelected: Record<string, boolean> = {};
-      products.forEach((product) => {
-        newSelected[product.id] = true;
-      });
-      setSelectedRows(newSelected);
-    }
-  };
   const [activeTab, setActiveTab] = useState("all");
 
   const statusOptions = [
@@ -131,7 +115,9 @@ const navigate=useNavigate();
           <Button
             variant="outline"
             className="bg-[linear-gradient(180deg,_#0D2C8D_0%,_#2948AA_100%)] text-white hover:text-white"
-            onClick={()=>{navigate("/products/add")}}
+            onClick={() => {
+              navigate("/products/add");
+            }}
           >
             Add Products
           </Button>
@@ -142,16 +128,6 @@ const navigate=useNavigate();
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead className="w-12 text-center border-r">
-                <Checkbox
-                  checked={
-                    Object.keys(selectedRows).length === products.length &&
-                    products.length > 0
-                  }
-                  onCheckedChange={toggleAll}
-                  aria-label="Select all products"
-                />
-              </TableHead>
               <TableHead className="border-r">Product</TableHead>
               <TableHead className="border-r">Stock</TableHead>
               <TableHead className="border-r">Price</TableHead>
@@ -180,38 +156,31 @@ const navigate=useNavigate();
                 </TableCell>
               </TableRow>
             ) : (
-              products.map((product) => (
-                <TableRow key={product.id}>
-                  <TableCell className="py-2 border-r text-center">
-                    <Checkbox
-                      checked={!!selectedRows[product.id]}
-                      onCheckedChange={() => toggleRow(product.id)}
-                      aria-label={`Select product ${product.id}`}
-                    />
-                  </TableCell>
+              products.map((product:any) => (
+                <TableRow key={product?._id}>
                   <TableCell className="border-r">
                     <div className="flex items-center">
                       <img
-                        src="https://res.cloudinary.com/iwh/image/upload/q_auto,g_center/w_1024,h_768,c_lpad/assets/1/26/33_506_image_1.jpg"
-                        alt={product.name}
+                        src={product?.thumbnail}
+                        alt={product?.name}
                         className="mr-3 h-10 w-10 object-contain border rounded-md border-gray-200  "
                       />
-                      {product.name}
+                      {product?.name}
                     </div>
                   </TableCell>
                   <TableCell className="border-r">
                     <div className="grid grid-cols-3 ">
                       <div className="w-full flex flex-col ">
                         <span className="text-gray-500">On hand</span>
-                        <span>{product.stock.onHand}</span>
+                        <span>{product?.stock?.onHand}</span>
                       </div>
                       <div className="w-full flex flex-col ">
                         <span className="text-gray-500">Min</span>
-                        <span>{product.stock.min}</span>
+                        <span>{product?.stock?.min}</span>
                       </div>
                       <div className="w-full flex flex-col ">
                         <span className="text-gray-500">Max</span>
-                        <span>{product.stock.max}</span>
+                        <span>{product?.stock?.max}</span>
                       </div>
                     </div>
                   </TableCell>
@@ -219,20 +188,22 @@ const navigate=useNavigate();
                     <div className="grid grid-cols-2 ">
                       <div className="flex flex-col">
                         <span className="text-gray-500">Actual</span>
-                        <span>{product.price.actual}</span>
+                        <span>{product?.minPrice}</span>
                       </div>
                       <div className="flex flex-col">
                         <span className="text-gray-500">Offer</span>
-                        <span>{product.price.offer}</span>
+                        <span>{product?.maxPrice}</span>
                       </div>
                     </div>
                   </TableCell>
                   <TableCell className="border-r">
-                    {product.createdDate}
+                    {moment(product?.createdAt).format("YYYY-MM-DD")}
                   </TableCell>
-                  <TableCell className="border-r">{product.category}</TableCell>
+                  <TableCell className="border-r">
+                    {product?.category?.name}
+                  </TableCell>
                   <TableCell>
-                    <Switch checked={product.dealOfTheDay} />
+                    <Switch checked={product?.dealOfTheDay} />
                   </TableCell>
                 </TableRow>
               ))
@@ -241,15 +212,24 @@ const navigate=useNavigate();
         </Table>
       </div>
       <div className="flex items-center justify-end space-x-2 py-4">
-        <div className="flex-1 text-sm text-muted-foreground">
-          {selectedCount} of {totalCount}{" "}
-          {totalCount === 1 ? "product" : "products"} selected
-        </div>
         <div className="space-x-2">
-          <Button variant="outline" size="sm">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => setPage((p) => Math.max(1, p - 1))}
+            disabled={page === 1}
+          >
             <ChevronLeft />
           </Button>
-          <Button variant="outline" size="sm">
+          <span className="text-xs px-2">
+            Page {page} of {totalPages}
+          </span>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+            disabled={page === totalPages}
+          >
             <ChevronRight />
           </Button>
         </div>

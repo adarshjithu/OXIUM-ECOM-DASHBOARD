@@ -53,7 +53,6 @@ export default function Collections() {
     setDeleteModalOpen(false);
     setDeleteTarget(null);
   };
-  console.log("collections", editCollectionData);
   return (
     <div className="w-full">
       <div className={`transition-opacity duration-300`}>

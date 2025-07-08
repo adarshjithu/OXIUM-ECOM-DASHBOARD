@@ -19,8 +19,10 @@ import { useState } from "react";
 
 function AddCollection() {
   const [imagePreview, setImagePreview] = useState<string | null>(null);
-  const [form, setForm] = useState();
-  const handleChange = () => {};
+  // const [form, setForm] = useState();
+  const handleChange = () => {
+    setImagePreview(null);
+  };
   return (
     <div className="w-full">
       <Breadcrumb>
