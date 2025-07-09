@@ -23,6 +23,7 @@ import { useCollectionService } from "@/store/useCollection";
 import { useLocation, useNavigate } from "react-router";
 
 function AddCollection() {
+  const [imageFile, setImageFile] = useState<File | null>(null);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [keywordInput, setKeywordInput] = useState("");
   const navigate = useNavigate();
@@ -59,8 +60,8 @@ function AddCollection() {
         keywords: existingCollection.data.seo?.keywords || [],
         sort_order: existingCollection.data.sort_order || "",
       });
-      if (existingCollection.image) {
-        setImagePreview(existingCollection.image);
+      if (existingCollection.data.image) {
+        setImagePreview(existingCollection.data.image.src);
       }
     }
   }, [existingCollection, isEditMode]);
@@ -90,6 +91,7 @@ function AddCollection() {
   const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
+      setImageFile(file);
       const reader = new FileReader();
       reader.onloadend = () => {
         setImagePreview(reader.result as string);
@@ -119,15 +121,12 @@ function AddCollection() {
   };
 
   const handleSave = async () => {
-    let image =
-      "https://c1.wallpaperflare.com/preview/2/242/489/photo-collection-images-photos-photo-album.jpg";
-
-    if (imagePreview && !imagePreview.startsWith("http")) {
+    let image;
+    if (imageFile) {
       const formData = new FormData();
-      formData.append("image", imagePreview); // Base64 workaround
-      // image = await uploadImage(formData);
+      formData.append("image", imageFile);
+      image = await uploadImage(formData);
     }
-
     const reqData = {
       title: form.title,
       handle: form.handle,
