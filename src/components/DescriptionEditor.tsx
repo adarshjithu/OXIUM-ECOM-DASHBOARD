@@ -1,25 +1,30 @@
-import { useState, useRef } from "react";
-import { Button } from "@/components/ui/button";
-import { Textarea } from "@/components/ui/textarea";
+import { useRef, useState } from "react";
+import { Button } from "./ui/button";
 import {
   Bold,
+  HelpCircle,
   Italic,
+  LinkIcon,
   List,
   ListOrdered,
-  Undo2,
   Redo2,
-  Link as LinkIcon,
-  HelpCircle,
+  Undo2,
 } from "lucide-react";
+import { Textarea } from "./ui/textarea";
 
-export default function DescriptionEditor() {
-  const [description, setDescription] = useState("");
+export default function DescriptionEditor({
+  value,
+  onChange,
+}: {
+  value: string;
+  onChange: (val: string) => void;
+}) {
   const [history, setHistory] = useState<string[]>([]);
   const [redoStack, setRedoStack] = useState<string[]>([]);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
   const saveHistory = () => {
-    setHistory((prev) => [...prev, description]);
+    setHistory((prev) => [...prev, value]);
     setRedoStack([]);
   };
 
@@ -28,17 +33,17 @@ export default function DescriptionEditor() {
     if (!textarea) return;
 
     const { selectionStart, selectionEnd } = textarea;
-    const selected = description.slice(selectionStart, selectionEnd);
+    const selected = value.slice(selectionStart, selectionEnd);
 
     const newText =
-      description.slice(0, selectionStart) +
+      value.slice(0, selectionStart) +
       before +
       selected +
       after +
-      description.slice(selectionEnd);
+      value.slice(selectionEnd);
 
     saveHistory();
-    setDescription(newText);
+    onChange(newText);
 
     setTimeout(() => {
       textarea.focus();
@@ -54,7 +59,7 @@ export default function DescriptionEditor() {
     if (!textarea) return;
 
     const { selectionStart, selectionEnd } = textarea;
-    const lines = description
+    const lines = value
       .slice(selectionStart, selectionEnd)
       .split("\n")
       .map((line, index) =>
@@ -62,12 +67,12 @@ export default function DescriptionEditor() {
       );
 
     const newText =
-      description.slice(0, selectionStart) +
+      value.slice(0, selectionStart) +
       lines.join("\n") +
-      description.slice(selectionEnd);
+      value.slice(selectionEnd);
 
     saveHistory();
-    setDescription(newText);
+    onChange(newText);
   };
 
   const insertLink = () => {
@@ -79,23 +84,22 @@ export default function DescriptionEditor() {
   const handleUndo = () => {
     if (history.length === 0) return;
     const last = history[history.length - 1];
-    setRedoStack((prev) => [description, ...prev]);
+    setRedoStack((prev) => [value, ...prev]);
     setHistory((prev) => prev.slice(0, -1));
-    setDescription(last);
+    onChange(last);
   };
 
   const handleRedo = () => {
     if (redoStack.length === 0) return;
     const next = redoStack[0];
-    setHistory((prev) => [...prev, description]);
+    setHistory((prev) => [...prev, value]);
     setRedoStack((prev) => prev.slice(1));
-    setDescription(next);
+    onChange(next);
   };
 
   return (
     <div className="space-y-2">
       <div className="border rounded-md">
-        {/* Toolbar */}
         <div className="flex items-center gap-2 border-b px-3 py-2 bg-white rounded-md">
           <Button
             variant="ghost"
@@ -144,13 +148,11 @@ export default function DescriptionEditor() {
             </Button>
           </div>
         </div>
-
-        {/* Text Area */}
         <Textarea
           ref={textareaRef}
           id="description"
-          value={description}
-          onChange={(e) => setDescription(e.target.value)}
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
           placeholder="Enter a description..."
           className="border-0 focus-visible:ring-0 focus-visible:ring-offset-0 rounded-md min-h-[120px]"
         />
