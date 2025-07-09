@@ -19,7 +19,6 @@ import { CloudUpload } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { uploadImage } from "@/api/uploadApi";
-import { createCollection, editCollection } from "@/api/collectionApi";
 import { useCollectionService } from "@/store/useCollection";
 import { useLocation, useNavigate } from "react-router";
 
@@ -31,9 +30,13 @@ function AddCollection() {
   const collectionId = location.state || null;
   const isEditMode = !!collectionId;
 
-  const { useGetCollectionById } = useCollectionService();
+  const { useGetCollectionById, useCreateCollection, useEditCollection } =
+    useCollectionService();
+  const { mutateAsync: createCollection } = useCreateCollection();
   const { data: existingCollection, isLoading } =
     useGetCollectionById(collectionId);
+
+  const { mutateAsync: editCollection } = useEditCollection();
 
   const [form, setForm] = useState({
     title: "",
@@ -131,7 +134,7 @@ function AddCollection() {
       description: form.description,
       collection_type: "custom",
       sort_order: form.sort_order,
-      image: image,
+      image: { src: image, alt: form.handle },
       seo: {
         title: form.metaTitle,
         description: form.metaDescription,
@@ -139,23 +142,25 @@ function AddCollection() {
       },
     };
 
+    let response;
     if (isEditMode) {
-      const response = await editCollection(collectionId, reqData);
-      console.log("Edited:", response);
+      response = await editCollection({ id: collectionId, data: reqData });
     } else {
-      const response = await createCollection(reqData);
-      console.log("Created:", response);
+      response = await createCollection(reqData);
     }
-    setForm({
-      title: "",
-      handle: "",
-      description: "",
-      metaTitle: "",
-      metaDescription: "",
-      keywords: [],
-      sort_order: "",
-    });
-    setImagePreview(null);
+    if (response.success) {
+      navigate("/admin/collections");
+      setForm({
+        title: "",
+        handle: "",
+        description: "",
+        metaTitle: "",
+        metaDescription: "",
+        keywords: [],
+        sort_order: "",
+      });
+      setImagePreview(null);
+    }
   };
 
   const handleCancel = () => {
