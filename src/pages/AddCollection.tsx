@@ -5,45 +5,75 @@ import {
   BreadcrumbList,
   BreadcrumbPage,
   BreadcrumbSeparator,
-} from '@/components/ui/breadcrumb';
+} from "@/components/ui/breadcrumb";
 import {
   Select,
   SelectContent,
   SelectTrigger,
   SelectValue,
   SelectItem,
-} from '@/components/ui/select';
-import { Input } from '@/components/ui/input';
-import DescriptionEditor from '@/components/DescriptionEditor';
-import { CloudUpload } from 'lucide-react';
-import { useState } from 'react';
-import { Button } from '@/components/ui/button';
+} from "@/components/ui/select";
+import { Input } from "@/components/ui/input";
+import DescriptionEditor from "@/components/DescriptionEditor";
+import { CloudUpload } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Button } from "@/components/ui/button";
+import { uploadImage } from "@/api/uploadApi";
+import { createCollection, editCollection } from "@/api/collectionApi";
+import { useCollectionService } from "@/store/useCollection";
+import { useLocation, useNavigate } from "react-router";
 
 function AddCollection() {
   const [imagePreview, setImagePreview] = useState<string | null>(null);
-  const [keywordInput, setKeywordInput] = useState('');
+  const [keywordInput, setKeywordInput] = useState("");
+  const navigate = useNavigate();
+  const location = useLocation();
+  const collectionId = location.state || null;
+  const isEditMode = !!collectionId;
+
+  const { useGetCollectionById } = useCollectionService();
+  const { data: existingCollection, isLoading } =
+    useGetCollectionById(collectionId);
+
   const [form, setForm] = useState({
-    title: '',
-    handle: '',
-    description: '',
-    metaTitle: '',
-    metaDescription: '',
+    title: "",
+    handle: "",
+    description: "",
+    metaTitle: "",
+    metaDescription: "",
     keywords: [] as string[],
-    sortOrder: '',
+    sort_order: "",
   });
+
+  useEffect(() => {
+    if (isEditMode && existingCollection) {
+      setForm({
+        title: existingCollection.data.title || "",
+        handle: existingCollection.data.handle || "",
+        description: existingCollection.data.description || "",
+        metaTitle: existingCollection.data.seo?.title || "",
+        metaDescription: existingCollection.data.seo?.description || "",
+        keywords: existingCollection.data.seo?.keywords || [],
+        sort_order: existingCollection.data.sort_order || "",
+      });
+      if (existingCollection.image) {
+        setImagePreview(existingCollection.image);
+      }
+    }
+  }, [existingCollection, isEditMode]);
 
   const slugify = (text: string) =>
     text
       .toLowerCase()
-      .replace(/\s+/g, '-')
-      .replace(/[^\w\-]+/g, '')
-      .replace(/\-\-+/g, '-')
-      .replace(/^-+/, '')
-      .replace(/-+$/, '');
+      .replace(/\s+/g, "-")
+      .replace(/[^\w\-]+/g, "")
+      .replace(/\-\-+/g, "-")
+      .replace(/^-+/, "")
+      .replace(/-+$/, "");
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
-    if (name === 'title') {
+    if (name === "title") {
       setForm((prev) => ({ ...prev, title: value, handle: slugify(value) }));
     } else {
       setForm((prev) => ({ ...prev, [name]: value }));
@@ -51,7 +81,7 @@ function AddCollection() {
   };
 
   const handleSortChange = (value: string) => {
-    setForm((prev) => ({ ...prev, sortOrder: value }));
+    setForm((prev) => ({ ...prev, sort_order: value }));
   };
 
   const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -66,7 +96,7 @@ function AddCollection() {
   };
 
   const handleKeywordKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === 'Enter' && keywordInput.trim() !== '') {
+    if (e.key === "Enter" && keywordInput.trim() !== "") {
       e.preventDefault();
       if (!form.keywords.includes(keywordInput.trim())) {
         setForm((prev) => ({
@@ -74,7 +104,7 @@ function AddCollection() {
           keywords: [...prev.keywords, keywordInput.trim()],
         }));
       }
-      setKeywordInput('');
+      setKeywordInput("");
     }
   };
 
@@ -85,13 +115,66 @@ function AddCollection() {
     }));
   };
 
-  const handleSave = () => {
-    console.log('Saved data:', { ...form, imagePreview });
+  const handleSave = async () => {
+    let image =
+      "https://c1.wallpaperflare.com/preview/2/242/489/photo-collection-images-photos-photo-album.jpg";
+
+    if (imagePreview && !imagePreview.startsWith("http")) {
+      const formData = new FormData();
+      formData.append("image", imagePreview); // Base64 workaround
+      // image = await uploadImage(formData);
+    }
+
+    const reqData = {
+      title: form.title,
+      handle: form.handle,
+      description: form.description,
+      collection_type: "custom",
+      sort_order: form.sort_order,
+      image: image,
+      seo: {
+        title: form.metaTitle,
+        description: form.metaDescription,
+        keywords: form.keywords,
+      },
+    };
+
+    if (isEditMode) {
+      const response = await editCollection(collectionId, reqData);
+      console.log("Edited:", response);
+    } else {
+      const response = await createCollection(reqData);
+      console.log("Created:", response);
+    }
+    setForm({
+      title: "",
+      handle: "",
+      description: "",
+      metaTitle: "",
+      metaDescription: "",
+      keywords: [],
+      sort_order: "",
+    });
+    setImagePreview(null);
   };
 
   const handleCancel = () => {
-    console.log('Cancelled');
+    navigate("/admin/collections");
+    setForm({
+      title: "",
+      handle: "",
+      description: "",
+      metaTitle: "",
+      metaDescription: "",
+      keywords: [],
+      sort_order: "",
+    });
+    setImagePreview(null);
   };
+
+  if (isEditMode && isLoading) {
+    return <div>Loading collection...</div>;
+  }
 
   return (
     <div className="w-full">
@@ -104,18 +187,18 @@ function AddCollection() {
             <BreadcrumbSeparator />
             <BreadcrumbItem>
               <BreadcrumbPage className="capitalize text-[#845C04] bg-[#FFF9E7] p-2 rounded-sm">
-                Collections
+                {isEditMode ? "Edit Collection" : "Add Collection"}
               </BreadcrumbPage>
             </BreadcrumbItem>
           </BreadcrumbList>
         </Breadcrumb>
+
         <div className="flex justify-end gap-2 mt-auto">
-          <Button variant={'outline'} onClick={handleCancel}>
+          <Button variant={"outline"} onClick={handleCancel}>
             Cancel
           </Button>
-
           <Button
-            className="bg-[linear-gradient(180deg,_#0D2C8D_0%,_#2948AA_100%)] text-white hover:text-white"
+            className="bg-[linear-gradient(180deg,_#0D2C8D_0%,_#2948AA_100%)] text-white"
             onClick={handleSave}
           >
             Save
@@ -123,6 +206,7 @@ function AddCollection() {
         </div>
       </div>
 
+      {/* Form Body */}
       <div className="mt-4 rounded-lg bg-[#F5F5F5] p-4">
         <h2 className="text-base font-semibold mb-6">Main Info</h2>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-y-6 gap-x-4">
@@ -146,8 +230,8 @@ function AddCollection() {
           </div>
           <div>
             <p className="text-[#09090B] mb-1 text-sm">Sort order</p>
-            <Select value={form.sortOrder} onValueChange={handleSortChange}>
-              <SelectTrigger id="sortOrder">
+            <Select value={form.sort_order} onValueChange={handleSortChange}>
+              <SelectTrigger id="sort_order">
                 <SelectValue placeholder="Select sort order" />
               </SelectTrigger>
               <SelectContent>

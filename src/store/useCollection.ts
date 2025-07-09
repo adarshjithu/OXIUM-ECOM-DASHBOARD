@@ -7,6 +7,7 @@ import {
   getCollectionById,
   editCollection,
 } from "@/api/collectionApi";
+import toast from "react-hot-toast";
 
 export function useCollectionService() {
   const queryClient = useQueryClient();
@@ -22,6 +23,7 @@ export function useCollectionService() {
     useMutation({
       mutationFn: createCollection,
       onSuccess: () => {
+        toast.success("Collection created successfully");
         queryClient.invalidateQueries({ queryKey: ["collections"] });
       },
     });
@@ -44,6 +46,7 @@ export function useCollectionService() {
       mutationFn: ({ id, data }: { id: string; data: any }) =>
         patchCollection(id, data),
       onSuccess: () => {
+        toast.success("Collection updated successfully");
         queryClient.invalidateQueries({ queryKey: ["collections"] });
       },
     });
@@ -59,6 +62,7 @@ export function useCollectionService() {
       mutationFn: ({ id, data }: { id: string; data: any }) =>
         editCollection(id, data),
       onSuccess: () => {
+        toast.success("Collection updated successfully");
         queryClient.invalidateQueries({ queryKey: ["collections"] });
       },
     });

@@ -25,11 +25,8 @@ export default function Collections() {
   const navigate = useNavigate();
   const [page, setPage] = useState(1);
   const [limit] = useState(10);
-  const {
-    useGetCollections,
-    useDeleteCollection,
-  } = useCollectionService();
-  // const { mutate: patchCollection } = usePatchCollection();
+  const { useGetCollections, useDeleteCollection } = useCollectionService();
+
   const { data, isLoading, isError } = useGetCollections({
     page,
     limit,
@@ -133,9 +130,11 @@ export default function Collections() {
                     <TableCell className="border-r">
                       <div className="flex flex-row items-center  gap-x-2">
                         <PenLine
-                          // onClick={() => {
-                          //   setEditCollectionId(collection._id || "");
-                          // }}
+                          onClick={() => {
+                            navigate(`/collections/add`, {
+                              state: collection._id,
+                            });
+                          }}
                           className="h-4 w-4 cursor-pointer"
                           strokeWidth={1.25}
                         />
