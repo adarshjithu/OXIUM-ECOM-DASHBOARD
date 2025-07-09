@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -19,12 +19,29 @@ import { Switch } from '@/components/ui/switch';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { useCouponService } from '@/store/useCoupon';
-import { useNavigate } from 'react-router';
+import { useLocation, useNavigate } from 'react-router';
 
 export default function CreateDiscount() {
   const navigate = useNavigate();
-  const { useCreateCoupon } = useCouponService();
+  const { useCreateCoupon, useEditCoupon } = useCouponService();
+  const location = useLocation();
+  const editData = location.state;
+  useEffect(() => {
+    if (editData) {
+      setFormData({
+        ...editData,
+        validFrom: editData.validFrom
+          ? new Date(editData.validFrom).toISOString().split('T')[0]
+          : '',
+        validTill: editData.validTill
+          ? new Date(editData.validTill).toISOString().split('T')[0]
+          : '',
+      });
+    }
+  }, [editData]);
+
   const { mutate: createCoupon } = useCreateCoupon();
+  const { mutate: editCoupon } = useEditCoupon();
   const [formData, setFormData] = useState({
     code: '',
     description: '',
@@ -58,8 +75,29 @@ export default function CreateDiscount() {
   };
 
   const handleSave = () => {
-    createCoupon(formData);
-    navigate('/coupons');
+    if (editData) {
+      const editedData = {
+        code: formData.code,
+        description: formData.description,
+        discountType: formData.discountType,
+        discountValue: formData.discountValue,
+        validFrom: formData.validFrom,
+        validTill: formData.validTill,
+        minCartValue: formData.minCartValue,
+        maxDiscountAmount: formData.maxDiscountAmount,
+        usageLimit: {
+          total: formData.usageLimit.total,
+          perUser: formData.usageLimit.perUser,
+        },
+        firstOrderOnly: formData.firstOrderOnly,
+        isActive: formData.isActive,
+      };
+      editCoupon({ id: editData?._id, data: editedData });
+      navigate('/coupons');
+    } else {
+      navigate('/coupons');
+      createCoupon(formData);
+    }
   };
 
   return (

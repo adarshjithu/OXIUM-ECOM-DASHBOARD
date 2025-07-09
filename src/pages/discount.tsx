@@ -115,7 +115,7 @@ export default function Discount() {
                       {moment(i?.validFrom).format('YYYY-MM-DD')}
                     </TableCell>
                     <TableCell className="border-r">
-                      {moment(i?.validTo).format('YYYY-MM-DD')}
+                      {moment(i?.validTill).format('YYYY-MM-DD')}
                     </TableCell>
                     <TableCell className="border-r">
                       <div className="flex flex-row items-center  gap-x-2">
@@ -136,8 +136,9 @@ export default function Discount() {
                           <div className="absolute left-[1px] top-[2px] bg-white w-4 h-4 rounded-full shadow transition-all peer-checked:translate-x-5"></div>
                         </label>
                         <PenLine
-                          // onClick={() => {
-                          // }}
+                          onClick={() => {
+                            navigate('/create-coupon', { state: i });
+                          }}
                           className="h-4 w-4 cursor-pointer"
                           strokeWidth={1.25}
                         />

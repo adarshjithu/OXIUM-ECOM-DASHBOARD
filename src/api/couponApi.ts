@@ -1,4 +1,4 @@
-import axiosInstance from "./axiosintercepter";
+import axiosInstance from './axiosintercepter';
 
 export const getCoupons = async (params: any): Promise<any | null> => {
   try {
@@ -53,7 +53,10 @@ export const getCouponById = async (id: string): Promise<any | null> => {
     throw error.response.data;
   }
 };
-export const editCoupon = async (id: string, data: any): Promise<any | null> => {
+export const editCoupon = async (
+  id: string,
+  data: any
+): Promise<any | null> => {
   try {
     const response = await axiosInstance.put(`/admin/coupons/${id}`, data);
     return response.data;
