@@ -1,7 +1,6 @@
 import { Button } from "@/components/ui/button";
 import moment from "moment";
 import { Separator } from "@/components/ui/separator";
-import { Switch } from "@/components/ui/switch";
 import {
   Table,
   TableBody,
@@ -26,15 +25,16 @@ import { useNavigate } from "react-router";
 export default function Products() {
   const [page, setPage] = useState(1);
   const [limit] = useState(10);
-  const { useGetProducts } = useProductService();
+  const { useGetProducts, usePatchDeal, usePatchFeature } = useProductService();
   const { data, isLoading, isError } = useGetProducts({
-    page,limit
+    page,
+    limit,
   });
+  const { mutate: patchDeal } = usePatchDeal();
+  const { mutate: patchFeature } = usePatchFeature();
   const products = data?.data?.products || [];
   const totalPages = data?.totalPages || 1;
   const navigate = useNavigate();
-
-
   const [activeTab, setActiveTab] = useState("all");
 
   const statusOptions = [
@@ -134,6 +134,7 @@ export default function Products() {
               <TableHead className="border-r">Created Date</TableHead>
               <TableHead className="border-r">Category</TableHead>
               <TableHead className="border-r">Deal of the day</TableHead>
+              <TableHead className="border-r">Featured</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -156,7 +157,7 @@ export default function Products() {
                 </TableCell>
               </TableRow>
             ) : (
-              products.map((product:any) => (
+              products.map((product: any) => (
                 <TableRow key={product?._id}>
                   <TableCell className="border-r">
                     <div className="flex items-center">
@@ -202,8 +203,45 @@ export default function Products() {
                   <TableCell className="border-r">
                     {product?.category?.name}
                   </TableCell>
+                  <TableCell className="border-r">
+                    <label className="relative inline-flex items-center cursor-pointer">
+                      <input
+                        type="checkbox"
+                        name="isDealOfTheDay"
+                        checked={product.isDealOfTheDay}
+                        onChange={() =>
+                          patchDeal({
+                            data: {
+                              productIds: [product._id],
+                              isDealOfTheDay: !product.isDealOfTheDay,
+                            },
+                          })
+                        }
+                        className="sr-only peer"
+                      />
+                      <div className="w-10 h-5 bg-gray-200 rounded-full transition-all peer-checked:bg-[linear-gradient(180deg,#0D2C8D_0%,#2948AA_100%)]"></div>
+                      <div className="absolute left-[1px] top-[2px] bg-white w-4 h-4 rounded-full shadow transition-all peer-checked:translate-x-5"></div>
+                    </label>
+                  </TableCell>
                   <TableCell>
-                    <Switch checked={product?.dealOfTheDay} />
+                    <label className="relative inline-flex items-center cursor-pointer">
+                      <input
+                        type="checkbox"
+                        name="isFeatured"
+                        checked={product.isFeatured}
+                        onChange={() =>
+                          patchFeature({
+                            data: {
+                              productIds: [product._id],
+                              isFeatured: !product.isFeatured,
+                            },
+                          })
+                        }
+                        className="sr-only peer"
+                      />
+                      <div className="w-10 h-5 bg-gray-200 rounded-full transition-all peer-checked:bg-[linear-gradient(180deg,#0D2C8D_0%,#2948AA_100%)]"></div>
+                      <div className="absolute left-[1px] top-[2px] bg-white w-4 h-4 rounded-full shadow transition-all peer-checked:translate-x-5"></div>
+                    </label>
                   </TableCell>
                 </TableRow>
               ))
