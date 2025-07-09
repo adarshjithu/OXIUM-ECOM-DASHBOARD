@@ -47,22 +47,28 @@ const privateRoutes = [
       {
         title: "General",
         children: [
+          // {
+          //   title: "orders",
+          //   icon: Package,
+          //   children: [
+          //     {
+          //       title: "Orders",
+          //       path: "/orders",
+          //       element: <Orders />,
+          //     },
+          //     // {
+          //     //   hide: true,
+          //     //   title: 'Post Detail',
+          //     //   path: '/post/:postId',
+          //     //   element:<>sw</>
+          //     // }
+          //   ],
+          // },
           {
-            title: "orders",
+            title: "Orders",
             icon: Package,
-            children: [
-              {
-                title: "Orders",
-                path: "/orders",
-                element: <Orders />,
-              },
-              // {
-              //   hide: true,
-              //   title: 'Post Detail',
-              //   path: '/post/:postId',
-              //   element:<>sw</>
-              // }
-            ],
+            path: "/orders",
+            element: <Orders />,
           },
           {
             title: "Products",
