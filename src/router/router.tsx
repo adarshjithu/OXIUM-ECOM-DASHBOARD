@@ -1,10 +1,10 @@
-import Layout from "@/layout/layout";
-import type { NavGroup } from "@/layout/types";
-import Customers from "@/pages/customers";
-import Discount from "@/pages/discount";
-import Orders from "@/pages/orders";
-import Products from "@/pages/products";
-import CustomerView from "@/pages/customerView";
+import Layout from '@/layout/layout';
+import type { NavGroup } from '@/layout/types';
+import Customers from '@/pages/customers';
+import Discount from '@/pages/discount';
+import Orders from '@/pages/orders';
+import Products from '@/pages/products';
+import CustomerView from '@/pages/customerView';
 import {
   LayoutGrid,
   Package,
@@ -17,35 +17,35 @@ import {
   Users,
   Layers,
   LucideFileDigit,
-} from "lucide-react";
-import { useRoutes } from "react-router";
-import AddProduct from "@/pages/AddProduct";
-import CreateDiscount from "@/pages/createDiscount";
-import Categories from "@/pages/categories";
-import Brands from "@/pages/brands";
-import Login from "@/pages/Login";
-import Attributes from "@/pages/attributes";
-import Collections from "@/pages/collections";
-import AddCollection from "@/pages/AddCollection";
+} from 'lucide-react';
+import { useRoutes } from 'react-router';
+import AddProduct from '@/pages/AddProduct';
+import CreateDiscount from '@/pages/createDiscount';
+import Categories from '@/pages/categories';
+import Brands from '@/pages/brands';
+import Login from '@/pages/Login';
+import Attributes from '@/pages/attributes';
+import Collections from '@/pages/collections';
+import AddCollection from '@/pages/AddCollection';
 
 const privateRoutes = [
   {
-    path: "/",
+    path: '/',
     element: <Layout />,
     children: [
       {
-        title: "",
+        title: '',
         children: [
           {
-            title: "Dashboard",
-            path: "/payment",
+            title: 'Dashboard',
+            path: '/payment',
             icon: LayoutGrid,
             element: <h1>ddwe</h1>,
           },
         ],
       },
       {
-        title: "General",
+        title: 'General',
         children: [
           // {
           //   title: "orders",
@@ -65,107 +65,100 @@ const privateRoutes = [
           //   ],
           // },
           {
-            title: "Orders",
+            title: 'Orders',
             icon: Package,
-            path: "/orders",
+            path: '/orders',
             element: <Orders />,
           },
+
           {
-            title: "Products",
+            title: 'Products',
             icon: Tag,
-            children: [
-              {
-                title: "Products",
-                path: "/products",
-                element: <Products />,
-              },
-              {
-                hide: true,
-                title: "Products",
-                path: "/products/add",
-                element: <AddProduct />,
-              },
-            ],
+            path: '/products',
+            element: <Products />,
           },
           {
-            title: "Customers",
+            hide: true,
+            title: 'Products',
+            path: '/products/add',
+            element: <AddProduct />,
+          },
+
+          {
+            title: 'Customers',
             icon: Users,
-            path: "/customers",
+            path: '/customers',
             element: <Customers />,
           },
           {
             hide: true,
-            title: "Customer Detail",
-            path: "/customer/:id",
+            title: 'Customer Detail',
+            path: '/customer/:id',
             element: <CustomerView />,
           },
           {
-            title: "Categories",
+            title: 'Categories',
             icon: ChartColumnStackedIcon,
-            path: "/admin/categories",
+            path: '/admin/categories',
             element: <Categories />,
           },
           {
-            title: "Collections",
+            title: 'Collections',
             icon: Layers,
-            path: "/admin/collections",
+            path: '/admin/collections',
             element: <Collections />,
           },
           {
             hide: true,
-            title: "Collections",
+            title: 'Collections',
             icon: Layers,
-            path: "/collections/add",
+            path: '/collections/add',
             element: <AddCollection />,
           },
           {
-            title: "Brands",
+            title: 'Brands',
             icon: BookmarkIcon,
-            path: "/admin/brands",
+            path: '/admin/brands',
             element: <Brands />,
           },
           {
-            title: "Attributes",
+            title: 'Attributes',
             icon: LucideFileDigit,
-            path: "/admin/attributes",
+            path: '/admin/attributes',
             element: <Attributes />,
           },
 
           {
-            title: "Discount",
+            title: 'Coupons',
+            path: '/coupons',
             icon: BadgePercent,
-            children: [
-              {
-                title: "Discount",
-                path: "/discount",
-                element: <Discount />,
-              },
-              {
-                hide: true,
-                title: "Create Discount",
-                path: "/create-discount",
-                element: <CreateDiscount />,
-              },
-            ],
+            element: <Discount />,
           },
           {
-            title: "Content",
+            hide: true,
+            title: 'Create Coupon',
+            path: '/create-coupon',
+            element: <CreateDiscount />,
+          },
+
+          {
+            title: 'Content',
             icon: Image,
             children: [
               {
-                title: "Content",
-                path: "/content",
+                title: 'Content',
+                path: '/content',
                 element: <h1>Content</h1>,
               },
             ],
           },
           {
-            title: "Analytics",
+            title: 'Analytics',
             icon: ChartColumnBig,
             children: [
               {
-                title: "Analytics",
-                path: "/analytics",
+                title: 'Analytics',
+                path: '/analytics',
                 element: <h1>Analytics</h1>,
               },
             ],
@@ -178,11 +171,11 @@ const privateRoutes = [
 
 const publicRoutes = [
   {
-    path: "/login",
+    path: '/login',
     element: <Login />,
   },
   {
-    path: "/register",
+    path: '/register',
     element: <div>Register</div>,
   },
 ];

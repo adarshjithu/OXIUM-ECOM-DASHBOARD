@@ -1,5 +1,5 @@
-import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
+import DeleteReasonModal from '@/components/DeleteReasonModal';
+import { Button } from '@/components/ui/button';
 import {
   Table,
   TableBody,
@@ -7,176 +7,184 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@/components/ui/table";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { useDiscount } from "@/store/useDiscount";
-import { ArrowUpFromLine, ChevronLeft, ChevronRight } from "lucide-react";
-import { useState } from "react";
-import { useNavigate } from "react-router";
-
+} from '@/components/ui/table';
+import { useCouponService } from '@/store/useCoupon';
+import {
+  ArrowDownWideNarrow,
+  ChevronLeft,
+  ChevronRight,
+  PenLine,
+  Settings2,
+  Trash2,
+} from 'lucide-react';
+import moment from 'moment';
+import { useState } from 'react';
+import { useNavigate } from 'react-router';
 export default function Discount() {
-  const { getDiscounts } = useDiscount();
+  const [page, setPage] = useState(1);
+  const [limit] = useState(10);
   const navigate = useNavigate();
-  const { data, isLoading, isError } = getDiscounts();
-  const discounts = data?.data || [];
-  const totalCount = data?.totalCount || 0;
+  const { useGetCoupons, useDeleteCoupon, usePatchCoupon } = useCouponService();
+  const { mutate: patchCoupon } = usePatchCoupon();
 
-  const [selectedRows, setSelectedRows] = useState<Record<string, boolean>>({});
+  const { data, isLoading, isError } = useGetCoupons({
+    page,
+    limit,
+  });
+  const { mutate: deleteCoupon } = useDeleteCoupon();
+  const [deleteModalOpen, setDeleteModalOpen] = useState(false);
+  const [deleteTarget, setDeleteTarget] = useState<string | null>(null);
+  const coupons = data?.coupons || [];
+  const pagination = data?.pagination || {};
+  const totalCount = pagination?.total || 0;
+  const totalPages = Math.ceil(totalCount / limit);
 
-  const selectedCount = Object.values(selectedRows).filter(Boolean).length;
-
-  const toggleRow = (id: string) => {
-    setSelectedRows((prev) => ({
-      ...prev,
-      [id]: !prev[id],
-    }));
-  };
-
-  const toggleAll = () => {
-    if (selectedCount === discounts.length) {
-      setSelectedRows({});
-    } else {
-      const newSelected: Record<string, boolean> = {};
-      discounts.forEach((discount) => {
-        newSelected[discount.id] = true;
-      });
-      setSelectedRows(newSelected);
+  const handleDeleteConfirm = (reason: string) => {
+    if (deleteTarget) {
+      deleteCoupon({ id: deleteTarget, deletionReason: reason });
     }
+    setDeleteModalOpen(false);
+    setDeleteTarget(null);
   };
-  const [activeTab, setActiveTab] = useState("all");
 
-  const statusOptions = [
-    { value: "all", label: "All" },
-    { value: "active", label: "Active" },
-    { value: "scheduled", label: "Scheduled" },
-    { value: "expired", label: "Expired" },
-  ];
   return (
-    <div className="w-full">
-      <div className="flex items-start justify-between py-4 pt-7">
-        <Tabs
-          defaultValue="all"
-          value={activeTab}
-          onValueChange={setActiveTab}
-          className="w-full"
-        >
-          <div className="relative">
-            <div className="overflow-x-auto pb-2 -mb-2">
-              <TabsList className="h-auto flex-wrap sm:flex-nowrap ">
-                {statusOptions.map((status) => (
-                  <TabsTrigger
-                    key={status.value}
-                    value={status.value}
-                    className="px-3 py-1.5 whitespace-nowrap text-sm"
-                  >
-                    {status.label}
-                  </TabsTrigger>
-                ))}
-              </TabsList>
-            </div>
+    <div className="w-full relative">
+      <div className={`transition-opacity duration-300`}>
+        <div className="flex items-start justify-between py-4 ">
+          <div className="flex flex-col">
+            <span className="text-sm font-medium text-[#4E575C]">
+              Total Coupons
+            </span>
+            <span className="text-sm  text-[#09090B]">{totalCount}</span>
           </div>
-        </Tabs>
-        <div className="flex gap-2">
-          <Button variant="outline">
-            Export <ArrowUpFromLine className="ml-2 h-4 w-4" />
-          </Button>
-          <Button
-            variant="outline"
-            className="bg-[linear-gradient(180deg,_#0D2C8D_0%,_#2948AA_100%)] text-white hover:text-white"
-            onClick={() => navigate("/create-discount")}
-          >
-            Add Discount
-          </Button>
+          <div className="flex gap-2">
+            <Button variant="outline">
+              Filter <Settings2 className="ml-2 h-4 w-4" />
+            </Button>
+            <Button variant="outline">
+              Sort <ArrowDownWideNarrow className="ml-2 h-4 w-4" />
+            </Button>
+            <Button
+              variant="outline"
+              className="bg-[linear-gradient(180deg,_#0D2C8D_0%,_#2948AA_100%)] text-white hover:text-white"
+              onClick={() => navigate('/create-coupon')}
+            >
+              Add Coupon
+            </Button>
+          </div>
         </div>
-      </div>
 
-      <div className="rounded-md border">
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead className="w-10 border-r text-center">
-                <Checkbox
-                  checked={
-                    selectedCount === discounts.length && discounts.length > 0
-                  }
-                  onCheckedChange={toggleAll}
-                  disabled={discounts.length === 0}
-                  aria-label="Select all"
-                />
-              </TableHead>
-              <TableHead className="border-r">Title</TableHead>
-              <TableHead className="border-r">Status</TableHead>
-              <TableHead className="border-r">Method</TableHead>
-              <TableHead className="border-r">Type</TableHead>
-              <TableHead>Used</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {isLoading ? (
+        <div className="rounded-md border">
+          <Table>
+            <TableHeader>
               <TableRow>
-                <TableCell colSpan={6} className="text-center">
-                  Loading...
-                </TableCell>
+                <TableHead className="border-r">Code</TableHead>
+                <TableHead className="border-r">Discount Type</TableHead>
+                <TableHead className="border-r">Valid From</TableHead>
+                <TableHead className="border-r">Valid To</TableHead>
+                <TableHead className="border-r">Actions</TableHead>
               </TableRow>
-            ) : isError ? (
-              <TableRow>
-                <TableCell colSpan={6} className="text-center text-red-500">
-                  Failed to load discounts.
-                </TableCell>
-              </TableRow>
-            ) : discounts.length === 0 ? (
-              <TableRow>
-                <TableCell colSpan={6} className="text-center">
-                  No results.
-                </TableCell>
-              </TableRow>
-            ) : (
-              discounts.map((discount) => (
-                <TableRow key={discount.id}>
-                  <TableCell className="py-2  border-r text-center">
-                    <Checkbox
-                      checked={!!selectedRows[discount.id]}
-                      onCheckedChange={() => toggleRow(discount.id)}
-                      aria-label={`Select discount ${discount.id}`}
-                    />
+            </TableHeader>
+            <TableBody>
+              {isLoading ? (
+                <TableRow>
+                  <TableCell colSpan={7} className="text-center">
+                    Loading...
                   </TableCell>
-                  <TableCell className="border-r">
-                    <div className="flex flex-col">
-                      <span className="font-medium">{discount.offer}</span>
-                      <span className="text-xs text-gray-600">
-                        {discount.description}
-                      </span>
-                    </div>
-                  </TableCell>
-                  <TableCell className="border-r">{discount.status}</TableCell>
-                  <TableCell className="border-r">{discount.method}</TableCell>
-                  <TableCell className="border-r">
-                    <div className="flex flex-col">
-                      <span className="font-medium">{discount.type}</span>
-                      <span className="text-xs text-gray-600">
-                        {discount.typeDes}
-                      </span>
-                    </div>
-                  </TableCell>{" "}
-                  <TableCell>{discount.used}</TableCell>
                 </TableRow>
-              ))
-            )}
-          </TableBody>
-        </Table>
-      </div>
-      <div className="flex items-center justify-end space-x-2 py-4">
-        <div className="flex-1 text-sm text-muted-foreground">
-          {selectedCount} of {totalCount}{" "}
-          {totalCount === 1 ? "discount" : "discounts"} selected
+              ) : isError ? (
+                <TableRow>
+                  <TableCell colSpan={7} className="text-center text-red-500">
+                    Failed to load data
+                  </TableCell>
+                </TableRow>
+              ) : coupons.length === 0 ? (
+                <TableRow>
+                  <TableCell colSpan={7} className="text-center">
+                    No results.
+                  </TableCell>
+                </TableRow>
+              ) : (
+                coupons.map((i: any) => (
+                  <TableRow key={i?._id}>
+                    <TableCell className="border-r">{i?.code}</TableCell>
+                    <TableCell className="border-r">
+                      {i?.discountType}
+                    </TableCell>
+                    <TableCell className="border-r">
+                      {moment(i?.validFrom).format('YYYY-MM-DD')}
+                    </TableCell>
+                    <TableCell className="border-r">
+                      {moment(i?.validTo).format('YYYY-MM-DD')}
+                    </TableCell>
+                    <TableCell className="border-r">
+                      <div className="flex flex-row items-center  gap-x-2">
+                        <label className="relative inline-flex items-center cursor-pointer">
+                          <input
+                            type="checkbox"
+                            name="isActive"
+                            checked={i.isActive}
+                            onChange={() =>
+                              patchCoupon({
+                                id: i._id,
+                                data: { isActive: !i.isActive },
+                              })
+                            }
+                            className="sr-only peer"
+                          />
+                          <div className="w-10 h-5 bg-gray-200 rounded-full transition-all peer-checked:bg-[linear-gradient(180deg,#0D2C8D_0%,#2948AA_100%)]"></div>
+                          <div className="absolute left-[1px] top-[2px] bg-white w-4 h-4 rounded-full shadow transition-all peer-checked:translate-x-5"></div>
+                        </label>
+                        <PenLine
+                          // onClick={() => {
+                          // }}
+                          className="h-4 w-4 cursor-pointer"
+                          strokeWidth={1.25}
+                        />
+                        <Trash2
+                          onClick={() => {
+                            setDeleteTarget(i._id);
+                            setDeleteModalOpen(true);
+                          }}
+                          className="h-4 w-4 cursor-pointer text-[#C51F1F]"
+                          strokeWidth={1.25}
+                        />
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                ))
+              )}
+            </TableBody>
+          </Table>
         </div>
-        <div className="space-x-2">
-          <Button variant="outline" size="sm">
-            <ChevronLeft />
-          </Button>
-          <Button variant="outline" size="sm">
-            <ChevronRight />
-          </Button>
+        <DeleteReasonModal
+          open={deleteModalOpen}
+          data={'coupon'}
+          onClose={() => setDeleteModalOpen(false)}
+          onConfirm={handleDeleteConfirm}
+        />
+        <div className="flex items-center justify-end space-x-2 py-4">
+          <div className="space-x-2">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setPage((p) => Math.max(1, p - 1))}
+              disabled={page === 1}
+            >
+              <ChevronLeft />
+            </Button>
+            <span className="text-xs px-2">
+              Page {page} of {totalPages}
+            </span>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+              disabled={page === totalPages}
+            >
+              <ChevronRight />
+            </Button>
+          </div>
         </div>
       </div>
     </div>
