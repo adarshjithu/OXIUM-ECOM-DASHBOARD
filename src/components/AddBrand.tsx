@@ -40,9 +40,13 @@ const AddBrand: React.FC<AddBrandProps> = ({
     if (initialData) {
       setForm({
         name: initialData.name || "",
-        image: null,
+        image: null, // keep null to allow new upload
         isActive: initialData.isActive ?? true,
       });
+
+      if (initialData.logo && typeof initialData.logo === "string") {
+        setImagePreview(initialData.logo);
+      }
     }
   }, [initialData]);
   const handleChange = (e: ChangeEvent<HTMLInputElement>) => {

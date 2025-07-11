@@ -4,6 +4,13 @@ import { Button } from "./ui/button";
 import { Input } from "./ui/input";
 import { CloudUpload } from "lucide-react";
 import { useCategoriesService } from "@/store/useCategories";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "./ui/select";
 
 interface AddCategoryProps {
   onClose: () => void;
@@ -17,12 +24,14 @@ interface CategoryForm {
   name: string;
   image: File | null;
   isActive: boolean;
+  parentCategory: string | null;
 }
 
 const initialForm: CategoryForm = {
   name: "",
   image: null,
   isActive: true,
+  parentCategory: null,
 };
 
 const AddCategory: React.FC<AddCategoryProps> = ({
@@ -33,18 +42,27 @@ const AddCategory: React.FC<AddCategoryProps> = ({
 }) => {
   const [form, setForm] = useState<CategoryForm>(initialForm);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
-  const { useCreateCategory, useEditCategory } = useCategoriesService();
+  const { useCreateCategory, useEditCategory, useGetCategories } =
+    useCategoriesService();
   const { mutate: createCategory } = useCreateCategory();
   const { mutate: editCategory } = useEditCategory();
-  useEffect(() => {
-    if (initialData) {
-      setForm({
-        name: initialData.name || "",
-        image: null,
-        isActive: initialData.isActive ?? true,
-      });
+  const { data: category } = useGetCategories();
+  const categories = category?.data || [];
+useEffect(() => {
+  if (initialData) {
+    setForm({
+      name: initialData.name || "",
+      image: null,
+      isActive: initialData.isActive ?? true,
+      parentCategory: initialData.parentCategory || null,
+    });
+
+    if (initialData.image && typeof initialData.image === "string") {
+      setImagePreview(initialData.image);
     }
-  }, [initialData]);
+  }
+}, [initialData]);
+
   const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
     const { name, value, type, checked, files } = e.target;
     if (type === "checkbox") {
@@ -65,7 +83,7 @@ const AddCategory: React.FC<AddCategoryProps> = ({
       formData.append("image", form.image);
     }
     formData.append("isActive", form.isActive.toString());
-
+    formData.append("parentCategory", form.parentCategory || "");
     if (isEdit && initialData?._id) {
       editCategory({ id: initialData._id, data: formData });
     } else {
@@ -108,6 +126,33 @@ const AddCategory: React.FC<AddCategoryProps> = ({
             Should be unique and trimmed
           </div>
         </div>
+        <div>
+          <label className="block text-sm mb-1">Parent Category</label>
+          <Select
+            value={form.parentCategory || ""}
+            onValueChange={(value) =>
+              setForm((prev) => ({ ...prev, parentCategory: value }))
+            }
+          >
+            <SelectTrigger id="parent_category">
+              <SelectValue placeholder="Select parent category" />
+            </SelectTrigger>
+            <SelectContent>
+              {categories
+                ?.filter((cat : any) =>
+                  isEdit && initialData?._id
+                    ? cat._id !== initialData._id
+                    : true
+                )
+                .map((cat: any) => (
+                  <SelectItem key={cat._id} value={cat._id}>
+                    {cat.name}
+                  </SelectItem>
+                ))}
+            </SelectContent>
+          </Select>
+        </div>
+
         <div>
           <label className="block text-sm  mb-1">Upload Logo</label>
           <div className="border-dashed border-2 border-gray-200 rounded-lg flex flex-col items-center justify-center py-8">
