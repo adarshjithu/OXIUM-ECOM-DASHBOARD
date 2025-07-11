@@ -17,6 +17,7 @@ interface BrandForm {
   name: string;
   image: File | null;
   isActive: boolean;
+   logo?: string;
 }
 
 const initialForm: BrandForm = {
