@@ -14,7 +14,7 @@ const baseURL = import.meta.env.VITE_APP_AWS_API_URL;
 
 const axiosInstance = axios.create({
     baseURL,
-    withCredentials: true, // ✅ Send cookies with every request
+    withCredentials: true, 
 });
 
 export default axiosInstance;
