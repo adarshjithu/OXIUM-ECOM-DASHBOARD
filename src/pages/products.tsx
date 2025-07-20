@@ -1,277 +1,349 @@
 import { Button } from "@/components/ui/button";
 import moment from "moment";
-import { Separator } from "@/components/ui/separator";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { useProductService } from "@/store/useProduct";
-
-import {
-  ArrowDownWideNarrow,
-  ChevronLeft,
-  ChevronRight,
-  RefreshCw,
-  Settings2,
-} from "lucide-react";
-import { useState } from "react";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { RefreshCw, Plus, Eye, Edit, MoreHorizontal, Package } from "lucide-react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router";
+import SortAndFilter from "@/components/product/SortAndFilter";
+import toast from "react-hot-toast";
+import { getAllProducts, setDealOfTheDayProduct, toggleIsActive, ToggleIsFeatured } from "@/api/productApi";
+import SearchInput from "@/components/common/SearchBox";
+import { Switch } from "@/components/ui/switch";
+import { Star as StarIcon, Zap as ZapIcon } from "lucide-react";
+import Pagination from "@/components/common/Pagination";
+import ImageEditModal from "@/components/common/ImageEditModal";
+import { useDispatch, useSelector } from "react-redux";
+import type { RootState } from "@/redux/store";
+import { setAllProducts, toggleFeatured, setDealOfTheDay, toggleStatus } from "@/redux/slices/productSlice";
 
 export default function Products() {
-  const [page, setPage] = useState(1);
-  const [limit] = useState(10);
-  const { useGetProducts, usePatchDeal, usePatchFeature } = useProductService();
-  const { data, isLoading, isError } = useGetProducts({
-    page,
-    limit,
-  });
-  const { mutate: patchDeal } = usePatchDeal();
-  const { mutate: patchFeature } = usePatchFeature();
-  const products = data?.data?.products || [];
-  const totalPages = data?.totalPages || 1;
-  const navigate = useNavigate();
-  const [activeTab, setActiveTab] = useState("all");
+    const [page, setPage] = useState(1);
+    // const [products, setProducts] = useState<Record<string, any>[]>([]);
+    const [limit] = useState(10);
+    const navigate = useNavigate();
+    const [search, setSearch] = useState("");
+    const [activeTab, setActiveTab] = useState("all");
+    const [totalCount, setTotalCount] = useState(0);
+    const [sortBy, setSortBy] = useState("");
+    const [sortOrder, setSortOrder] = useState<"asc" | "desc">("asc");
+    const [filters, setFilters] = useState({ isFeatured: false, isFreeShipping: false });
+    const [imageModalOpen, setImageModalOpen] = useState(false);
+    const [productId, setProuductId] = useState("");
+    const products = useSelector((data: RootState) => data?.product?.products);
+    const dispatch = useDispatch();
 
-  const statusOptions = [
-    { value: "all", label: "All" },
-    { value: "active", label: "Active" },
-    { value: "draft", label: "Draft" },
-    { value: "archived", label: "Archived" },
-  ];
-  return (
-    <div className="w-full">
-      <Tabs
-        defaultValue="all"
-        value={activeTab}
-        onValueChange={setActiveTab}
-        className="w-full"
-      >
-        <div className="relative">
-          <div className="overflow-x-auto pb-2 -mb-2">
-            <TabsList className="h-auto flex-wrap sm:flex-nowrap ">
-              {statusOptions.map((status) => (
-                <TabsTrigger
-                  key={status.value}
-                  value={status.value}
-                  className="px-3 py-1.5 whitespace-nowrap text-sm"
-                >
-                  {status.label}
-                </TabsTrigger>
-              ))}
-            </TabsList>
-          </div>
-        </div>
-      </Tabs>
-      <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between py-4 pt-9">
-        <div className="flex flex-col gap-4 md:flex-row md:h-8 md:items-center md:space-x-9 text-sm">
-          <div className="flex flex-col">
-            <span className="text-sm font-medium text-[#4E575C]">
-              Products by sell-through rate
-            </span>
-            <span className="text-sm text-[#09090B]">0</span>
-          </div>
+    const statusOptions = [
+        { value: "all", label: "All" },
+        { value: "active", label: "Active" },
+        { value: "inActive", label: "Inactive" },
+    ];
 
-          <Separator orientation="vertical" className="hidden md:block" />
+    useEffect(() => {
+        const fetchData = async () => {
+            try {
+                const filter = {
+                    search,
+                    page,
+                    status: activeTab,
+                    isFeatured: filters?.isFeatured,
+                    isFreeShipping: filters?.isFreeShipping,
+                    sort: sortOrder,
+                    sortBy,
+                };
+                const res = await getAllProducts(filter);
+                dispatch(setAllProducts(res?.data?.products));
+                setTotalCount(res?.data?.totalCount);
+            } catch (error) {
+                toast.error(error as string);
+            }
+        };
+        fetchData();
+    }, [search, page, activeTab, filters, sortBy, sortOrder]);
 
-          <div className="flex flex-col">
-            <span className="text-sm font-medium text-[#4E575C]">
-              Products by days of inventory remaining
-            </span>
-            <span className="text-sm text-[#09090B]">No</span>
-          </div>
+    const handleIsFeatured = async (id: any) => {
+        try {
+            const res = await ToggleIsFeatured(id);
+            dispatch(toggleFeatured(id));
+        } catch (error) {
+            toast.error(error as string);
+        }
+    };
+    const handleDealOfTheDay = async (id: any, checked: boolean) => {
+        if (!checked) {
+            toast.error("Already set as deal of the day");
+            return;
+        }
+        try {
+            const res = await setDealOfTheDayProduct(id);
+            if (res?.success) {
+                toast.success(res?.message);
+                dispatch(setDealOfTheDay(id));
+            }
+        } catch (error: any) {
+            toast.error(error as string)
+        }
+    };
+    const handleIsActive = async (id:any) => {
+       
+        try {
+            const res = await toggleIsActive(id);
+            if(res?.success){
+                dispatch(toggleStatus(id))
+            }
+            
+        } catch (error: any) {
+            toast.error(error as string)
+        }
+    };
 
-          <Separator orientation="vertical" className="hidden md:block" />
-
-          <div className="flex flex-col">
-            <span className="text-sm font-medium text-[#4E575C]">
-              ABC product analysis
-            </span>
-            <span className="text-sm text-[#09090B]">AED 39,4M C-grade</span>
-          </div>
-        </div>
-        <div className="flex justify-end gap-2">
-          <Button
-            variant="outline"
-            className="bg-[linear-gradient(180deg,_#0D2C8D_0%,_#2948AA_100%)] text-white hover:text-white"
-          >
-            <RefreshCw className="h-4 w-4" />
-          </Button>
-        </div>
-      </div>
-
-      <div className="flex items-start justify-end py-4 pt-7">
-        <div className="flex gap-2">
-          <Button variant="outline">
-            Filter <Settings2 className="ml-2 h-4 w-4" />
-          </Button>
-          <Button variant="outline">
-            Sort <ArrowDownWideNarrow className="ml-2 h-4 w-4" />
-          </Button>
-          <Button
-            variant="outline"
-            className="bg-[linear-gradient(180deg,_#0D2C8D_0%,_#2948AA_100%)] text-white hover:text-white"
-            onClick={() => {
-              navigate("/products/add");
-            }}
-          >
-            Add Products
-          </Button>
-        </div>
-      </div>
-
-      <div className="rounded-md border">
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead className="border-r">Product</TableHead>
-              <TableHead className="border-r">Stock</TableHead>
-              <TableHead className="border-r">Price</TableHead>
-              <TableHead className="border-r">Created Date</TableHead>
-              <TableHead className="border-r">Category</TableHead>
-              <TableHead className="border-r">Deal of the day</TableHead>
-              <TableHead className="border-r">Featured</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {isLoading ? (
-              <TableRow>
-                <TableCell colSpan={7} className="text-center">
-                  Loading...
-                </TableCell>
-              </TableRow>
-            ) : isError ? (
-              <TableRow>
-                <TableCell colSpan={7} className="text-center text-red-500">
-                  Failed to load products.
-                </TableCell>
-              </TableRow>
-            ) : products.length === 0 ? (
-              <TableRow>
-                <TableCell colSpan={7} className="text-center">
-                  No results.
-                </TableCell>
-              </TableRow>
-            ) : (
-              products.map((product: any) => (
-                <TableRow key={product?._id}>
-                  <TableCell className="border-r">
-                    <div className="flex items-center">
-                      <img
-                        src={product?.thumbnail}
-                        alt={product?.name}
-                        className="mr-3 h-10 w-10 object-contain border rounded-md border-gray-200  "
-                      />
-                      {product?.name}
+    return (
+        <div className="w-full space-y-6">
+            {/* Header Section */}
+            <div className="flex flex-col space-y-4">
+                <div className="flex items-center justify-between">
+                    <div>
+                        <h1 className="text-3xl font-bold text-gray-900">Products</h1>
+                        <p className="text-gray-600 mt-1">Manage your product catalog and inventory</p>
                     </div>
-                  </TableCell>
-                  <TableCell className="border-r">
-                    <div className="grid grid-cols-3 ">
-                      <div className="w-full flex flex-col ">
-                        <span className="text-gray-500">On hand</span>
-                        <span>{product?.stock?.onHand}</span>
-                      </div>
-                      <div className="w-full flex flex-col ">
-                        <span className="text-gray-500">Min</span>
-                        <span>{product?.stock?.min}</span>
-                      </div>
-                      <div className="w-full flex flex-col ">
-                        <span className="text-gray-500">Max</span>
-                        <span>{product?.stock?.max}</span>
-                      </div>
+                    <div className="flex items-center gap-3">
+                        <Button onClick={() => location.reload()} variant="outline" size="sm" className="bg-white border-gray-200 hover:bg-gray-50">
+                            <RefreshCw className="h-4 w-4 mr-2" />
+                            Refresh
+                        </Button>
+                        <Button
+                            className="bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white shadow-lg"
+                            onClick={() => navigate("/products/add")}
+                        >
+                            <Plus className="h-4 w-4 mr-2" />
+                            Add Product
+                        </Button>
                     </div>
-                  </TableCell>
-                  <TableCell className="border-r">
-                    <div className="grid grid-cols-2 ">
-                      <div className="flex flex-col">
-                        <span className="text-gray-500">Actual</span>
-                        <span>{product?.minPrice}</span>
-                      </div>
-                      <div className="flex flex-col">
-                        <span className="text-gray-500">Offer</span>
-                        <span>{product?.maxPrice}</span>
-                      </div>
+                </div>
+            </div>
+
+            {/* Tabs Section */}
+
+            {/* Search Section */}
+            <div className="bg-white rounded-lg border border-gray-200 p-6 shadow-sm">
+                <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+                    {/* Search Bar */}
+                    <SearchInput setSearch={setSearch} />
+                    <div className="">
+                        <Tabs defaultValue="all" value={activeTab} onValueChange={setActiveTab} className="w-full">
+                            <div className="px-6 pt-4">
+                                <div className="relative">
+                                    <div className="overflow-x-auto pb-2 -mb-2">
+                                        <TabsList className="h-auto flex-wrap sm:flex-nowrap bg-gray-100 p-1">
+                                            {statusOptions.map((status) => (
+                                                <TabsTrigger
+                                                    key={status.value}
+                                                    value={status.value}
+                                                    className="px-4 py-2 whitespace-nowrap text-sm font-medium data-[state=active]:bg-white data-[state=active]:text-blue-600 data-[state=active]:shadow-sm rounded-md"
+                                                >
+                                                    {status.label}
+                                                </TabsTrigger>
+                                            ))}
+                                        </TabsList>
+                                    </div>
+                                </div>
+                            </div>
+                        </Tabs>
                     </div>
-                  </TableCell>
-                  <TableCell className="border-r">
-                    {moment(product?.createdAt).format("YYYY-MM-DD")}
-                  </TableCell>
-                  <TableCell className="border-r">
-                    {product?.category?.name}
-                  </TableCell>
-                  <TableCell className="border-r">
-                    <label className="relative inline-flex items-center cursor-pointer">
-                      <input
-                        type="checkbox"
-                        name="isDealOfTheDay"
-                        checked={product.isDealOfTheDay}
-                        onChange={() =>
-                          patchDeal({
-                            data: {
-                              productIds: [product._id],
-                              isDealOfTheDay: !product.isDealOfTheDay,
-                            },
-                          })
-                        }
-                        className="sr-only peer"
-                      />
-                      <div className="w-10 h-5 bg-gray-200 rounded-full transition-all peer-checked:bg-[linear-gradient(180deg,#0D2C8D_0%,#2948AA_100%)]"></div>
-                      <div className="absolute left-[1px] top-[2px] bg-white w-4 h-4 rounded-full shadow transition-all peer-checked:translate-x-5"></div>
-                    </label>
-                  </TableCell>
-                  <TableCell>
-                    <label className="relative inline-flex items-center cursor-pointer">
-                      <input
-                        type="checkbox"
-                        name="isFeatured"
-                        checked={product.isFeatured}
-                        onChange={() =>
-                          patchFeature({
-                            data: {
-                              productIds: [product._id],
-                              isFeatured: !product.isFeatured,
-                            },
-                          })
-                        }
-                        className="sr-only peer"
-                      />
-                      <div className="w-10 h-5 bg-gray-200 rounded-full transition-all peer-checked:bg-[linear-gradient(180deg,#0D2C8D_0%,#2948AA_100%)]"></div>
-                      <div className="absolute left-[1px] top-[2px] bg-white w-4 h-4 rounded-full shadow transition-all peer-checked:translate-x-5"></div>
-                    </label>
-                  </TableCell>
-                </TableRow>
-              ))
-            )}
-          </TableBody>
-        </Table>
-      </div>
-      <div className="flex items-center justify-end space-x-2 py-4">
-        <div className="space-x-2">
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => setPage((p) => Math.max(1, p - 1))}
-            disabled={page === 1}
-          >
-            <ChevronLeft />
-          </Button>
-          <span className="text-xs px-2">
-            Page {page} of {totalPages}
-          </span>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-            disabled={page === totalPages}
-          >
-            <ChevronRight />
-          </Button>
+                    <SortAndFilter
+                        filters={filters}
+                        setFilters={setFilters}
+                        setSortOrder={setSortOrder}
+                        order={sortOrder}
+                        sortBy={sortBy}
+                        setSortBy={setSortBy}
+                    />
+                </div>
+            </div>
+
+            {/* Products Table */}
+            <div className="bg-white rounded-lg border border-gray-200 shadow-sm overflow-hidden">
+                <Table>
+                    <TableHeader>
+                        <TableRow className="bg-gray-50 hover:bg-gray-50">
+                            <TableHead className="font-semibold text-gray-700 border-r border-gray-200">Product</TableHead>
+                            <TableHead className="font-semibold text-gray-700 border-r border-gray-200">Category</TableHead>
+                            <TableHead className="font-semibold text-gray-700 border-r border-gray-200">Stock</TableHead>
+                            <TableHead className="font-semibold text-gray-700 border-r border-gray-200">Price</TableHead>
+                            <TableHead className="font-semibold text-gray-700 border-r border-gray-200">Status</TableHead>
+                            <TableHead className="font-semibold text-gray-700 border-r border-gray-200">Created Date</TableHead>
+                            <TableHead className="font-semibold text-gray-700 border-r border-gray-200">Deal of the day</TableHead>
+                            <TableHead className="font-semibold text-gray-700 border-r border-gray-200">Featured</TableHead>
+                            <TableHead className="font-semibold text-gray-700">Actions</TableHead>
+                        </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                        {products?.length === 0 ? (
+                            <TableRow>
+                                <TableCell colSpan={8} className="text-center py-8">
+                                    <div className="flex flex-col items-center">
+                                        <Package className="h-12 w-12 text-gray-400 mb-2" />
+                                        <p className="text-gray-600">No products found.</p>
+                                        <Button variant="outline" className="mt-2" onClick={() => navigate("/products/add")}>
+                                            <Plus className="h-4 w-4 mr-2" />
+                                            Add your first product
+                                        </Button>
+                                    </div>
+                                </TableCell>
+                            </TableRow>
+                        ) : (
+                            products?.map((product: any) => (
+                                <TableRow key={product._id} className="hover:bg-gray-50 transition-colors">
+                                    <TableCell className="border-r border-gray-200">
+                                        <div className="flex items-center">
+                                            <img
+                                                src={product?.thumbnail}
+                                                alt={product?.name}
+                                                className="mr-3 h-12 w-12 object-cover border rounded-lg border-gray-200 cursor-pointer hover:scale-105 hover:shadow-lg transition-all"
+                                                onClick={() => {
+                                                    setImageModalOpen(true);
+                                                    setProuductId(product?._id);
+                                                }}
+                                            />
+                                            <div>
+                                                <p className="font-medium text-gray-900">{product?.name}</p>
+                                            </div>
+                                        </div>
+                                    </TableCell>
+                                    <TableCell className="border-r border-gray-200">
+                                        <div className="flex items-center">
+                                            <span className="text-sm">{product?.category}</span>
+                                        </div>
+                                    </TableCell>
+                                    <TableCell className="border-r border-gray-200">
+                                        <div className="grid grid-cols-3 gap-2">
+                                            <div className="text-center">
+                                                <span className="text-xs text-gray-500 block">{product?.baseInventory?.stock}</span>
+                                                {/* <span className="font-medium">{product?.stock.onHand || 0}</span> */}
+                                            </div>
+                                            {/* <div className="text-center">
+                                                <span className="text-xs text-gray-500 block">Min</span>
+                                                <span className="font-medium">{product?.stock?.min || 0}</span>
+                                            </div>
+                                            <div className="text-center">
+                                                <span className="text-xs text-gray-500 block">Max</span>
+                                                <span className="font-medium">{product?.stock?.max || 0}</span>
+                                            </div> */}
+                                        </div>
+                                    </TableCell>
+                                    <TableCell className="border-r border-gray-200">
+                                        <div className="space-y-1">
+                                            <div className="flex items-center justify-between">
+                                                <span className="text-xs text-gray-500">Min</span>
+                                                <span className="font-medium text-green-600">${product?.minPrice || 0}</span>
+                                            </div>
+                                            <div className="flex items-center justify-between">
+                                                <span className="text-xs text-gray-500">Max</span>
+                                                <span className="font-medium text-blue-600">${product?.maxPrice || 0}</span>
+                                            </div>
+                                        </div>
+                                    </TableCell>
+                                    <TableCell className="border-r border-gray-200">
+                                        <div className="flex items-center gap-3">
+                                            <span className={`text-sm font-medium ${product?.isActive ? "text-green-600" : "text-red-600"}`}>
+                                                {product?.isActive ? "Active" : "Inactive"}
+                                            </span>
+                                            <Switch onCheckedChange={()=>handleIsActive(product?._id)} checked={!!product?.isActive} />
+                                        </div>
+                                    </TableCell>
+
+                                    <TableCell className="border-r border-gray-200">
+                                        <div className="flex items-center">
+                                            <span className="text-sm">{moment(product?.createdAt).format("MMM DD, YYYY")}</span>
+                                        </div>
+                                    </TableCell>
+
+                                    <TableCell className="border-r border-gray-200">
+                                        <div className="flex items-center justify-center gap-2">
+                                            <div className={`relative flex items-center`}>
+                                                <Switch
+                                                    checked={!!product?.isDealOfTheDay}
+                                                    onCheckedChange={(checked) => handleDealOfTheDay(product?._id, checked)}
+                                                    className={
+                                                        !!product?.isDealOfTheDay
+                                                            ? "bg-gradient-to-r from-orange-400 to-orange-600 shadow-[0_0_8px_2px_rgba(251,146,60,0.4)] border-orange-500"
+                                                            : "bg-gray-200"
+                                                    }
+                                                    style={{ width: "2.5rem", height: "1.5rem" }}
+                                                />
+                                                {!!product?.isDealOfTheDay && (
+                                                    <ZapIcon className="absolute left-1.5 top-1/2 -translate-y-1/2 text-white w-3 h-3 pointer-events-none" />
+                                                )}
+                                            </div>
+                                            <span
+                                                className={`text-xs font-semibold px-2 py-0.5 rounded ${
+                                                    product?.isDealOfTheDay ? "bg-orange-100 text-orange-700" : "bg-gray-100 text-gray-500"
+                                                }`}
+                                            >
+                                                Deal
+                                            </span>
+                                        </div>
+                                    </TableCell>
+                                    <TableCell className="border-r border-gray-200">
+                                        <div className="flex items-center justify-center gap-2">
+                                            <div className={`relative flex items-center`}>
+                                                <Switch
+                                                    checked={!!product?.isFeatured}
+                                                    onCheckedChange={() => handleIsFeatured(product?._id)}
+                                                    className={
+                                                        !!product?.isFeatured
+                                                            ? "bg-gradient-to-r from-yellow-300 to-yellow-500 shadow-[0_0_8px_2px_rgba(253,224,71,0.4)] border-yellow-400"
+                                                            : "bg-gray-200"
+                                                    }
+                                                    style={{ width: "2.5rem", height: "1.5rem" }}
+                                                />
+                                                {!!product?.isFeatured && (
+                                                    <StarIcon className="absolute left-1.5 top-1/2 -translate-y-1/2 text-yellow-600 w-3 h-3 pointer-events-none" />
+                                                )}
+                                            </div>
+                                            <span
+                                                className={`text-xs font-semibold px-2 py-0.5 rounded ${
+                                                    product?.isFeatured ? "bg-yellow-100 text-yellow-700" : "bg-gray-100 text-gray-500"
+                                                }`}
+                                            >
+                                                Featured
+                                            </span>
+                                        </div>
+                                    </TableCell>
+                                    <TableCell>
+                                        <DropdownMenu>
+                                            <DropdownMenuTrigger asChild>
+                                                <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
+                                                    <MoreHorizontal className="h-4 w-4" />
+                                                </Button>
+                                            </DropdownMenuTrigger>
+                                            <DropdownMenuContent align="end">
+                                                <DropdownMenuItem>
+                                                    <Eye className="h-4 w-4 mr-2" />
+                                                    View Details
+                                                </DropdownMenuItem>
+                                                <DropdownMenuItem>
+                                                    <Edit className="h-4 w-4 mr-2" />
+                                                    Edit Product
+                                                </DropdownMenuItem>
+                                            </DropdownMenuContent>
+                                        </DropdownMenu>
+                                    </TableCell>
+                                </TableRow>
+                            ))
+                        )}
+                    </TableBody>
+                </Table>
+            </div>
+
+            {/* Pagination */}
+
+            <div className="flex justify-end mt-4">
+                <Pagination page={page} total={totalCount} pageSize={limit} onPageChange={setPage} />
+            </div>
+
+            {imageModalOpen && <ImageEditModal onOpenChange={setImageModalOpen} productId={productId} />}
         </div>
-      </div>
-    </div>
-  );
+    );
 }

@@ -5,9 +5,13 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter } from "react-router";
 import { AppRoutes } from "./router/router";
 import { Toaster } from "react-hot-toast";
+import { Provider } from "react-redux";
+import store from "./redux/store";
 const queryClient = new QueryClient();
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
+    <Provider store={store}>
+
     <QueryClientProvider client={queryClient}>
       <Toaster
         position="top-right"
@@ -18,10 +22,11 @@ createRoot(document.getElementById("root")!).render(
             padding: "16px",
           },
         }}
-      />
+        />
       <BrowserRouter>
         <AppRoutes />
       </BrowserRouter>
     </QueryClientProvider>
+        </Provider>
   </StrictMode>
 );
