@@ -89,7 +89,7 @@ export default function Collections() {
                         <option value="-title">Title (Z-A)</option>
                     </select>
                 </div>
-                <div className="flex flex-col justify-end min-w-[180px]">
+                <div className="flex flex-col justify-end min-w-[180px] ml-auto">
                     <Button
                         variant="outline"
                         className="bg-gradient-to-r from-blue-600 to-blue-700 text-white hover:from-blue-700 hover:to-blue-800 hover:shadow-lg border-0 rounded-lg px-6 py-2 font-semibold text-base transition-all shadow-md"

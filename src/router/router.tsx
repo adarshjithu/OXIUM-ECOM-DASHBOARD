@@ -27,6 +27,9 @@ import Login from '@/pages/Login';
 import Attributes from '@/pages/attributes';
 import Collections from '@/pages/collections';
 import AddCollection from '@/pages/AddCollection';
+import Dashboard from '@/pages/Dashboard';
+
+import CarouselHome from '@/pages/CarouselHome';
 
 const privateRoutes = [
   {
@@ -40,7 +43,7 @@ const privateRoutes = [
             title: 'Dashboard',
             path: '/payment',
             icon: LayoutGrid,
-            element: <h1>ddwe</h1>,
+            element: <Dashboard/>,
           },
         ],
       },
@@ -69,6 +72,12 @@ const privateRoutes = [
             icon: Package,
             path: '/orders',
             element: <Orders />,
+          },
+          {
+            title: 'Carousel',
+            icon: Package,
+            path: '/carousel',
+            element: <CarouselHome/>,
           },
 
           {

@@ -19,7 +19,7 @@ export const NavItem = ({ title, icon: Icon, path, children, badge, hide }: NavI
       <SidebarMenuItem>
         <SidebarMenuButton isActive={isChildActive}>
           {Icon && <Icon className="size-4" />}
-          <span className="truncate">{title}</span>
+          <span className="truncate text-[17px] font-semibold ml-4">{title}</span>
           {badge && (
             <span className="ml-auto rounded-full bg-primary px-1.5 py-0.5 text-xs text-primary-foreground">
               {badge}
@@ -33,7 +33,7 @@ export const NavItem = ({ title, icon: Icon, path, children, badge, hide }: NavI
               <SidebarMenuItem key={child.title}>
                 <Link to={child.path}>
                   <SidebarMenuButton isActive={child.path === location.pathname}>
-                    <span className="truncate">{child.title}</span>
+                    <span className="truncate text-[17px] font-semibold ml-4">{child.title}</span>
                     {child.badge && (
                       <span className="ml-auto rounded-full bg-primary px-1.5 py-0.5 text-xs text-primary-foreground">
                         {child.badge}
@@ -53,7 +53,7 @@ export const NavItem = ({ title, icon: Icon, path, children, badge, hide }: NavI
       <Link to={path}>
         <SidebarMenuButton isActive={path === location.pathname}>
           {Icon && <Icon className="size-4" />}
-          <span className="truncate">{title}</span>
+          <span className="truncate text-[17px] font-semibold ml-4">{title}</span>
           {badge && (
             <span className="ml-auto rounded-full bg-primary px-1.5 py-0.5 text-xs text-primary-foreground">
               {badge}

@@ -54,6 +54,7 @@ export function useAttributeService() {
     });
   const useEditAttribute = () =>
     useMutation({
+    
       mutationFn: ({ id, data }: { id: string; data: any }) =>
         editAttribute(id, data),
       onSuccess: () => {
