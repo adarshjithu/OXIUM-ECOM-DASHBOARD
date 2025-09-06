@@ -3,6 +3,7 @@ import type { ChangeEvent, FormEvent } from "react";
 import { Button } from "./ui/button";
 import { Input } from "./ui/input";
 import { useAttributeService } from "@/store/useAttribute";
+import toast from "react-hot-toast";
 
 interface AddAttributeProps {
   onClose: () => void;
@@ -84,6 +85,14 @@ const AddAttribute: React.FC<AddAttributeProps> = ({
   };
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
+    if(!form?.name){
+      toast.error("Attribute name is required");
+      return;
+    }
+    if(form?.values?.length === 0){
+      toast.error("At least one value is required");
+      return;
+    }
     const formData ={
       name: form.name,
       isGlobal: form.isGlobal,

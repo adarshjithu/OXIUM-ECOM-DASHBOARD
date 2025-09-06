@@ -1,12 +1,5 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import {
-  getCollections,
-  createCollection,
-  deleteCollection,
-  patchCollection,
-  getCollectionById,
-  editCollection,
-} from "@/api/collectionApi";
+
 import toast from "react-hot-toast";
 
 export function useCollectionService() {
@@ -15,13 +8,13 @@ export function useCollectionService() {
   const useGetCollections = (params?: any) =>
     useQuery({
       queryKey: ["collections", params],
-      queryFn: () => getCollections(params),
+      queryFn: () => useGetCollections(params),
       staleTime: 0,
     });
 
   const useCreateCollection = () =>
     useMutation({
-      mutationFn: createCollection,
+      mutationFn: useCreateCollection,
       onSuccess: () => {
         toast.success("Collection created successfully");
         queryClient.invalidateQueries({ queryKey: ["collections"] });
@@ -39,7 +32,7 @@ export function useCollectionService() {
       }: {
         id: string;
         deletionReason: string;
-      }) => deleteCollection(id, deletionReason),
+      }) => useDeleteCollection(id, deletionReason),
       onSuccess: () => {
         toast.success("Collection deleted successfully");
         queryClient.invalidateQueries({ queryKey: ["collections"] });
@@ -48,7 +41,7 @@ export function useCollectionService() {
   const usePatchCollection = () =>
     useMutation({
       mutationFn: ({ id, data }: { id: string; data: any }) =>
-        patchCollection(id, data),
+        usePatchCollection(id, data),
       onSuccess: () => {
         toast.success("Collection updated successfully");
         queryClient.invalidateQueries({ queryKey: ["collections"] });
@@ -60,14 +53,14 @@ export function useCollectionService() {
   const useGetCollectionById = (id: string) =>
     useQuery({
       queryKey: ["collection", id],
-      queryFn: () => getCollectionById(id),
+      queryFn: () => useGetCollectionById(id),
       enabled: !!id,
       staleTime: 0,
     });
   const useEditCollection = () =>
     useMutation({
       mutationFn: ({ id, data }: { id: string; data: any }) =>
-        editCollection(id, data),
+        useEditCollection(id, data),
       onSuccess: () => {
         toast.success("Collection updated successfully");
         queryClient.invalidateQueries({ queryKey: ["collections"] });

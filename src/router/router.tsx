@@ -30,6 +30,7 @@ import AddCollection from '@/pages/AddCollection';
 import Dashboard from '@/pages/Dashboard';
 
 import CarouselHome from '@/pages/CarouselHome';
+import Reviews from '@/pages/reviews';
 
 const privateRoutes = [
   {
@@ -136,6 +137,7 @@ const privateRoutes = [
             path: '/admin/attributes',
             element: <Attributes />,
           },
+        
 
           {
             title: 'Coupons',
@@ -146,8 +148,14 @@ const privateRoutes = [
           {
             hide: true,
             title: 'Create Coupon',
-            path: '/create-coupon',
+            path: '/create-coupon/:id',
             element: <CreateDiscount />,
+          },
+          {
+            title: 'Reviews',
+            icon: LucideFileDigit,
+            path: '/admin/reviews',
+            element: <Reviews/>,
           },
 
           {

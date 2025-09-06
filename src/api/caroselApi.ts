@@ -15,6 +15,7 @@ export const getCarousel = async (params: any): Promise<any | null> => {
 };
 export const createCarousel = async (data:any): Promise<any | null> => {
     try {
+       
         const response = await axiosInstance.post(`/admin/carousel`,data,{headers:{
             "Content-Type":"multipart/form-data"
         }});
@@ -52,3 +53,19 @@ export const deleteCarousel = async (id:string): Promise<any | null> => {
         throw error;
     }
 };
+
+
+export const getAllCollections = async (): Promise<any | null> => {
+    try {
+       
+        const response = await axiosInstance.get(`/admin/carousel/collections`);
+        return response.data;
+    } catch (error: any) {
+        const message = erroHandler(error);
+        toast.error(message as string);
+
+        throw error;
+    }
+};
+
+

@@ -1,8 +1,9 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Switch } from "@/components/ui/switch";
-import { Plus, ToggleRight, ToggleLeft, X, ImagePlus, Trash2, Pencil } from "lucide-react";
+import { Plus, X, Trash2, Pencil } from "lucide-react";
 import useCreateCarosel, { useDeleteCarousel, useGetCarousel, useUpdateCarousel } from "@/store/useCarosel";
 import DeleteModal from "@/components/common/DeleteModal";
+import { getAllCollections } from "@/api/caroselApi";
 
 interface CarouselDoc {
     id: number;
@@ -13,13 +14,16 @@ interface CarouselDoc {
 const CarouselHome: React.FC = () => {
     const [carousels, setCarousels] = useState<CarouselDoc[]>([]);
     const [showForm, setShowForm] = useState(false);
-    const [formName, setFormName] = useState("");
+    const [formName, setFormName] = useState(""); // heading
     const [formImage, setFormImage] = useState<File | null>(null);
-    const [limit, setLimit] = useState(10);
-    const [page, setPage] = useState(1);
     const [formPreview, setFormPreview] = useState<string>("");
     const [formActive, setFormActive] = useState(true);
-    const [isDragActive, setIsDragActive] = useState(false);
+    const [formCollectionId, setFormCollectionId] = useState<string>(""); // selected collection id
+    const [formCollectionTitle, setFormCollectionTitle] = useState<string>("");
+    const [formCollectionHandle, setFormCollectionHandle] = useState<string>("");
+
+    const [limit, setLimit] = useState(10);
+    const [page, setPage] = useState(1);
     const { mutate: createCarousel } = useCreateCarosel();
     const { data } = useGetCarousel({ limit, page });
     const { mutate: updateCarousel } = useUpdateCarousel();
@@ -27,13 +31,20 @@ const CarouselHome: React.FC = () => {
     const [deleteModal, setDelteModal] = useState(false);
     const [selectedItemId, setSelectedItemId] = useState<any>(null);
     const { mutate: deleteCarousel } = useDeleteCarousel();
+    const [collections, setCollections] = useState<Record<string, any>[]>([]);
+    const [isDragActive, setIsDragActive] = useState(false);
 
-    // Add new carousel (dummy)
+    // Add new carousel
     const addCarousel = () => {
         setShowForm(true);
+        setFormName("");
         setFormImage(null);
         setFormPreview("");
         setFormActive(true);
+        setFormCollectionId("");
+        setFormCollectionTitle("");
+        setFormCollectionHandle("");
+        setUpdateData(null);
     };
 
     // Handle form image input
@@ -53,11 +64,7 @@ const CarouselHome: React.FC = () => {
             setFormPreview(URL.createObjectURL(files[0]));
         }
     };
-    const handleFormDragOver = (e: React.DragEvent<HTMLDivElement>) => {
-        e.preventDefault();
-    };
 
-    // Remove image from form
     const removeFormImage = () => {
         setFormImage(null);
         setFormPreview("");
@@ -65,12 +72,17 @@ const CarouselHome: React.FC = () => {
 
     // Submit form
     const handleFormSubmit = (e: React.FormEvent) => {
+        
         e.preventDefault();
-        if (!formImage || !formPreview) return;
+        if (!formImage && !udpateData) return;
+        
         const formData = new FormData();
-        formData.append("image", formImage);
+        if (formImage) formData.append("image", formImage);
         formData.append("isActive", String(formActive));
-        // uplod;
+        formData.append("heading", formName);
+        formData.append("collectionId", formCollectionId);
+        formData.append("collectionTitle", formCollectionTitle);
+        formData.append("collectionHandle", formCollectionHandle);
 
         if (udpateData) {
             updateCarousel({ id: udpateData?._id, data: formData as any });
@@ -86,28 +98,75 @@ const CarouselHome: React.FC = () => {
         setShowForm(false);
     };
 
-    // Global toggle: set all active or inactive
-    const setAllActive = (active: boolean) => {
-        setCarousels((prev) => prev.map((c) => ({ ...c, isActive: active })));
-    };
-
-    const allActive = carousels.every((c) => c.isActive);
+    useEffect(() => {
+        const fetchData = async () => {
+            const res = await getAllCollections();
+            setCollections(res?.data || []);
+        };
+        fetchData();
+    }, []);
 
     return (
         <div className="max-w-5xl mx-auto p-8">
-          <div className="flex justify-end mb-8">
-            <button
-              className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg shadow hover:bg-blue-700 font-semibold text-base transition"
-              onClick={addCarousel}
-            >
-              <Plus className="w-5 h-5" /> Add New Carousel
-            </button>
-          </div>
+            <div className="flex justify-end mb-8">
+                <button
+                    className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg shadow hover:bg-blue-700 font-semibold text-base transition"
+                    onClick={addCarousel}
+                >
+                    <Plus className="w-5 h-5" /> Add New Carousel
+                </button>
+            </div>
+
+            {/* Add/Edit Form */}
             {showForm && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 bg-opacity-50">
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
                     <div className="bg-white border border-blue-200 rounded-2xl shadow-2xl p-8 w-full max-w-sm relative">
                         <form onSubmit={handleFormSubmit}>
-                            <h2 className="text-xl font-bold mb-4 text-blue-800 text-center">Add New Carousel</h2>
+                            <h2 className="text-xl font-bold mb-4 text-blue-800 text-center">
+                                {udpateData ? "Edit Carousel" : "Add New Carousel"}
+                            </h2>
+
+                            {/* Heading */}
+                            <div className="mb-4">
+                                <label className="block text-sm font-medium mb-2">Carousel Heading</label>
+                                <input
+                                    type="text"
+                                    value={formName}
+                                    onChange={(e) => setFormName(e.target.value)}
+                                    className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                    placeholder="Enter heading"
+                                    required
+                                />
+                            </div>
+
+                            {/* Collection Dropdown */}
+                            <div className="mb-6">
+                                <label className="block text-sm font-medium mb-2">Select Collection</label>
+                                <select
+                                    className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                    value={formCollectionId}
+                                    onChange={(e) => {
+                                        const selected = collections.find((c) => c._id === e.target.value);
+                                        if (selected) {
+                                            setFormCollectionId(selected._id);
+                                            setFormCollectionTitle(selected.title);
+                                            setFormCollectionHandle(selected.handle);
+                                        }
+                                    }}
+                                    required
+                                >
+                                    <option value="" disabled>
+                                        -- Select a Collection --
+                                    </option>
+                                    {collections.map((c) => (
+                                        <option key={c._id} value={c._id}>
+                                            {c.title} ({c.handle})
+                                        </option>
+                                    ))}
+                                </select>
+                            </div>
+
+                            {/* Image Upload */}
                             <div className="mb-6 flex flex-col items-center">
                                 <label className="block text-sm font-medium mb-2">Carousel Image</label>
                                 <div
@@ -122,15 +181,7 @@ const CarouselHome: React.FC = () => {
                                         e.preventDefault();
                                         setIsDragActive(false);
                                     }}
-                                    onDrop={(e) => {
-                                        e.preventDefault();
-                                        setIsDragActive(false);
-                                        if (e.dataTransfer.files && e.dataTransfer.files[0]) {
-                                            const file = e.dataTransfer.files[0];
-                                            setFormImage(file);
-                                            setFormPreview(URL.createObjectURL(file));
-                                        }
-                                    }}
+                                    onDrop={handleFormDrop}
                                     onClick={() => {
                                         document.getElementById("carousel-image-input")?.click();
                                     }}
@@ -138,21 +189,27 @@ const CarouselHome: React.FC = () => {
                                 >
                                     {formPreview ? (
                                         <>
-                                            <img src={formPreview} alt="Preview" className="w-full h-full object-cover rounded-lg border shadow" />
+                                            <img
+                                                src={formPreview}
+                                                alt="Preview"
+                                                className="w-full h-full object-cover rounded-lg border shadow"
+                                            />
                                             <button
                                                 type="button"
                                                 onClick={(e) => {
                                                     e.stopPropagation();
                                                     removeFormImage();
                                                 }}
-                                                className="absolute -top-2 -right-2 bg-red-500 text-white rounded-full p-1 shadow-lg opacity-0 group-hover:opacity-100 transition"
+                                                className="absolute -top-2 -right-2 bg-red-500 text-white rounded-full p-1 shadow-lg"
                                                 title="Remove"
                                             >
                                                 <X className="w-4 h-4" />
                                             </button>
                                         </>
                                     ) : (
-                                        <span className="text-blue-500 text-sm text-center px-2">Drag & drop or click to select image</span>
+                                        <span className="text-blue-500 text-sm text-center px-2">
+                                            Drag & drop or click to select image
+                                        </span>
                                     )}
                                     <input
                                         id="carousel-image-input"
@@ -163,17 +220,21 @@ const CarouselHome: React.FC = () => {
                                     />
                                 </div>
                             </div>
+
+                            {/* Active Switch */}
                             <div className="mb-8 flex items-center gap-3 justify-center">
                                 <Switch checked={formActive} onCheckedChange={setFormActive} />
                                 <span className="text-sm font-medium">Active</span>
                             </div>
+
+                            {/* Buttons */}
                             <div className="flex gap-4 justify-center">
                                 <button
                                     type="submit"
                                     className="px-6 py-2 bg-blue-600 text-white rounded-lg font-semibold hover:bg-blue-700 transition"
-                                    disabled={!formImage}
+                                    disabled={!formName || !formCollectionId}
                                 >
-                                    Add Carousel
+                                    {udpateData ? "Update Carousel" : "Add Carousel"}
                                 </button>
                                 <button
                                     type="button"
@@ -187,23 +248,32 @@ const CarouselHome: React.FC = () => {
                     </div>
                 </div>
             )}
+
+            {/* Carousel List */}
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-8">
-                {data?.data?.carousels?.map((obj: any, idx: number) => (
-                    <div key={obj?.id} className="bg-white border border-gray-200 rounded-2xl shadow-lg p-4 flex flex-col items-center">
+                {data?.data?.carousels?.map((obj: any) => (
+                    <div key={obj?._id} className="bg-white border border-gray-200 rounded-2xl shadow-lg p-4 flex flex-col items-center">
                         <img src={obj?.image} alt={`Carousel ${obj?.id}`} className="w-full h-40 object-cover rounded-xl mb-4 shadow" />
 
-                        <div className="flex items-center gap-2 mb-2">
-                            <span className="font-semibold text-lg text-[#18181B]">Carousel {obj?.id}</span>
+                        <div className="flex flex-col items-center gap-1 mb-2">
+                            <span className="font-semibold text-lg text-[#18181B]">{obj?.heading}</span>
+                            <span className="text-xs text-gray-500">
+                                {obj?.collectionTitle} ({obj?.collectionHandle})
+                            </span>
                         </div>
 
                         <div className="flex items-center justify-between gap-2 w-full px-2">
-                            {/* Edit Button */}
+                            {/* Edit */}
                             <button
                                 onClick={() => {
                                     setUpdateData(obj);
                                     setShowForm(true);
                                     setFormPreview(obj?.image);
                                     setFormActive(obj?.isActive);
+                                    setFormName(obj?.heading);
+                                    setFormCollectionId(obj?.collectionId);
+                                    setFormCollectionTitle(obj?.collectionTitle);
+                                    setFormCollectionHandle(obj?.collectionHandle);
                                     setFormImage(null);
                                 }}
                                 className="text-blue-600 hover:text-blue-800"
@@ -212,7 +282,7 @@ const CarouselHome: React.FC = () => {
                                 <Pencil size={18} />
                             </button>
 
-                            {/* Switch & Status */}
+                            {/* Switch */}
                             <div className="flex items-center gap-2">
                                 <Switch
                                     checked={obj?.isActive}
@@ -225,7 +295,7 @@ const CarouselHome: React.FC = () => {
                                 </span>
                             </div>
 
-                            {/* Delete Button */}
+                            {/* Delete */}
                             <button
                                 onClick={() => {
                                     setDelteModal(true);
@@ -240,6 +310,8 @@ const CarouselHome: React.FC = () => {
                     </div>
                 ))}
             </div>
+
+            {/* Delete Modal */}
             {deleteModal && (
                 <DeleteModal
                     handleClick={(arg: boolean) => {
