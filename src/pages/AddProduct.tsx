@@ -142,7 +142,7 @@ const productSchema = yup.object().shape({
         .required("Slug is required")
         .matches(/^[a-z0-9-]+$/, "Slug can only contain lowercase letters, numbers, and hyphens"),
     category: yup.string().required("Category is required"),
-    thumbnail: yup.string().url("Thumbnail must be a valid URL").required("Thumbnail is required"),
+    thumbnail: yup.string().required("Thumbnail is required"),
     basePrice: yup.object().shape({
         mrp: yup.number().required("MRP is required").min(0),
         sellingPrice: yup.number().required("Selling price is required").min(0),
@@ -153,7 +153,7 @@ const productSchema = yup.object().shape({
         lowStockThreshold: yup.number().required("Low stock threshold is required").min(0),
     }),
     variantGroupBy: yup.string(),
-    images: yup.array().of(yup.string().url("Image must be a valid URL")),
+    images: yup.array().of(yup.string()),
     seo: yup.object().shape({
         title: yup.string(),
         description: yup.string(),
@@ -197,6 +197,8 @@ const AddProduct: React.FC = () => {
     const [hasVariants, setHasVariants] = useState(false);
     const [variantMode, setVariantMode] = useState<"manual" | "auto">("manual");
     const [variants, setVariants] = useState<Variant[]>([]);
+
+    console.log(variants,'variantas')
     const [selectedAttributes, setSelectedAttributes] = useState<string[]>([]);
     const [attributeValues, setAttributeValues] = useState<{ [key: string]: string[] }>({});
     const [priceRules, setPriceRules] = useState<PriceRule[]>([]);
@@ -290,6 +292,8 @@ const AddProduct: React.FC = () => {
                     axios.get("http://localhost:5000/api/v1/product/attributes?isVariantAttribute=true"),
                 ]);
 
+
+                
                 setCategories(categoriesRes.data.data);
                 setBrands(brandsRes.data.data);
                 setCollections(collectionsRes.data.data.docs);
@@ -331,6 +335,7 @@ const AddProduct: React.FC = () => {
 
             try {
                 const imageUrl = await handleImageUpload(file);
+               
                 setValue("thumbnail", imageUrl);
             } catch (error) {
                 console.error("Thumbnail upload failed:", error);
@@ -428,6 +433,8 @@ const AddProduct: React.FC = () => {
 
     // Form submission
     const onSubmit = async (data: FormData) => {
+
+        console.log(data,'asdaffad')
         setIsLoading(true);
         console.log("Form data:", data);
         console.log("Errors:", errors);
@@ -488,9 +495,9 @@ const AddProduct: React.FC = () => {
             console.log("Product created:", response.data);
 
             // Confirm image usage with backend
-            await axios.post("http://localhost:5000/api/v1/images/confirm", {
-                urls: [...productImageUrls, thumbnailUrl, ...editorImages],
-            });
+            // await axios.post("http://localhost:5000/api/v1/images/confirm", {
+            //     urls: [...productImageUrls, thumbnailUrl, ...editorImages],
+            // });
 
             setIsProductSaved(true);
             toast.success("Product created successfully!");
@@ -521,6 +528,10 @@ const AddProduct: React.FC = () => {
     }, [watch, setValue]);
 
     // Render Basic Info tab
+
+
+
+    console.log(errors,'errors')
     const renderBasicInfo = () => (
         <div className="space-y-2 border-t border-[#cdcdcd]">
             <div className="mt-3">
@@ -844,6 +855,7 @@ const AddProduct: React.FC = () => {
                         hasVariants={hasVariants}
                         variantMode={variantMode}
                         variants={variants}
+                        setVariants={setVariants}
                         availableAttributes={availableAttributes}
                         selectedAttributes={selectedAttributes}
                         attributeValues={attributeValues}

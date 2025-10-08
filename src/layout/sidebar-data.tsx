@@ -1,7 +1,11 @@
+import { useSelector } from "react-redux";
 import type { SidebarData, NavGroup, NavItem } from "@/layout/types";
 import { DashboardRoutes } from "@/router/router";
 
 export const useSidebarData = (): { sidebarData: SidebarData } => {
+  // ✅ Get admin info from Redux
+  const admin = useSelector((state: any) => state?.admin?.adminInfo);
+ 
   function removeHiddenItems(navGroups: NavGroup[]): NavGroup[] {
     function filterItems(items: NavItem[]): NavItem[] {
       return items
@@ -28,11 +32,11 @@ export const useSidebarData = (): { sidebarData: SidebarData } => {
       name: "MEDCO",
     },
     user: {
-      name: "User",
-      email: "user@example.com",
-      avatar: "",
+      name: admin?.name || "Admin", // ✅ dynamic admin name
+      email: admin?.email || "",
+      avatar: admin?.avatar || "",
     },
-    navGroups: navGroups,
+    navGroups,
   };
 
   return { sidebarData };

@@ -30,6 +30,7 @@ interface VariantSectionProps {
   onSetSelectedAttributes: (attrs: string[]) => void;
   onSetAttributeValues: (values: { [key: string]: string[] }) => void;
   onSetVariants: (variants: Variant[]) => void;
+  setVariants:any
   onUpdateVariant: (id: string, field: string, value: any) => void;
   onRemoveVariant: (id: string) => void;
   onAddPriceRule: () => void;
@@ -43,6 +44,7 @@ interface VariantSectionProps {
 const VariantSection: React.FC<VariantSectionProps> = ({
   hasVariants,
   variantMode,
+  setVariants,
   variants,
   availableAttributes,
   selectedAttributes,
@@ -189,6 +191,7 @@ const generateCombinationsFromValues = (
 
                 {variants.length > 0 && (
                   <VariantPreview
+                  setVariants={setVariants}
                     variants={variants}
                     availableAttributes={availableAttributes}
                     basePrice={basePrice}

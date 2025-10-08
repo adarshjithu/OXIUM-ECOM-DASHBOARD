@@ -31,6 +31,8 @@ import Dashboard from '@/pages/Dashboard';
 
 import CarouselHome from '@/pages/CarouselHome';
 import Reviews from '@/pages/reviews';
+import AddProductData from '@/pages/AddProductData';
+import EditVariant from '@/pages/EditVariant';
 
 const privateRoutes = [
   {
@@ -42,7 +44,7 @@ const privateRoutes = [
         children: [
           {
             title: 'Dashboard',
-            path: '/payment',
+            path: '/dashboard',
             icon: LayoutGrid,
             element: <Dashboard/>,
           },
@@ -92,6 +94,18 @@ const privateRoutes = [
             title: 'Products',
             path: '/products/add',
             element: <AddProduct />,
+          },
+          {
+            hide: true,
+            title: 'Products',
+            path: '/products/add-product',
+            element: <AddProductData />,
+          },
+          {
+            hide: true,
+            title: 'Edit Variants',
+            path: '/product/edit-variant/:id',
+            element: <EditVariant />,
           },
 
           {

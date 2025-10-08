@@ -77,7 +77,7 @@ export default function Collections() {
                     <select className="w-full rounded-lg border border-blue-200 bg-white px-3 py-2 text-gray-800 focus:ring-2 focus:ring-blue-300 focus:border-blue-400 transition-all shadow-sm" value={filterStatus} onChange={e => setFilterStatus(e.target.value)}>
                         <option value="">All</option>
                         <option value="active">Active</option>
-                        <option value="inactive">Inactive</option>
+                        <option value="archived">Archieved</option>
                     </select>
                 </div>
                 <div className="flex flex-col min-w-[160px]">
@@ -138,7 +138,7 @@ export default function Collections() {
                                     <TableCell className="border-r capitalize text-base font-semibold text-gray-900">{collection.title}</TableCell>
                                     <TableCell className="border-r capitalize text-base text-gray-700">{collection.collection_type || "-"}</TableCell>
                                     <TableCell className="border-r">
-                                        <span className={`text-xs font-semibold px-3 py-1 rounded-full transition-all ${collection.status === "active" ? "bg-green-100 text-green-700" : "bg-gray-200 text-gray-500"}`}>{collection.status === "active" ? "Active" : "Inactive"}</span>
+                                        <span className={`text-xs font-semibold px-3 py-1 rounded-full transition-all ${collection.status === "active" ? "bg-green-100 text-green-700" : "bg-gray-200 text-gray-500"}`}>{collection.status === "active" ? "Active" : "Archived"}</span>
                                     </TableCell>
                                     <TableCell className="border-r capitalize text-base text-gray-700">{collection.visibility || "-"}</TableCell>
                                     <TableCell>

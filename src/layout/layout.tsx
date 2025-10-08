@@ -1,12 +1,8 @@
-import {
-  SidebarInset,
-  SidebarProvider,
-  SidebarTrigger,
-} from "@/components/ui/sidebar";
+import { useState, useEffect, useMemo } from "react";
+import { Outlet, useLocation, Navigate } from "react-router-dom";
+import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { AppSidebar } from "./app-sidebar";
-import { Outlet, useLocation } from "react-router";
 import { Separator } from "@radix-ui/react-separator";
-import { useMemo } from "react";
 import { DashboardRoutes } from "@/router/router";
 import type { NavItem } from "@/layout/types";
 import { NavUser } from "./nav-user";
@@ -15,11 +11,21 @@ import { useSidebarData } from "./sidebar-data";
 export default function Layout() {
   const location = useLocation();
   const { sidebarData } = useSidebarData();
+  const [isAuthenticated, setIsAuthenticated] = useState<boolean | null>(null);
+
+  // ✅ Check authentication (using localStorage)
+  useEffect(() => {
+    const accessToken = localStorage.getItem("accessToken");
+    setIsAuthenticated(!!accessToken);
+  }, []);
+
+  // Utility: Match paths
   const matchesPath = (routePath: string, pathname: string): boolean => {
     if (routePath === pathname) return true;
 
     const routeSegments = routePath.split("/");
     const pathSegments = pathname.split("/");
+
     if (routeSegments.length !== pathSegments.length) return false;
 
     for (let i = 0; i < routeSegments.length; i++) {
@@ -32,6 +38,7 @@ export default function Layout() {
     return true;
   };
 
+  // Utility: Find page title
   const findRouteTitle = (pathname: string): string => {
     const routes = DashboardRoutes();
 
@@ -40,7 +47,6 @@ export default function Layout() {
         if (item.path && matchesPath(item.path, pathname)) {
           return item.title;
         }
-
         if (item.children) {
           const childTitle = findTitleInChildren(item.children);
           if (childTitle) return childTitle;
@@ -56,10 +62,20 @@ export default function Layout() {
 
     return "Dashboard";
   };
-  const pageTitle = useMemo(() => {
-    return findRouteTitle(location.pathname);
-  }, [location.pathname]);
 
+  const pageTitle = useMemo(() => findRouteTitle(location.pathname), [location.pathname]);
+
+  // 🕒 Wait for check before rendering
+  if (isAuthenticated === null) {
+    return <div>Loading...</div>;
+  }
+
+  // ⛔ Redirect unauthenticated users
+  if (!isAuthenticated) {
+    return <Navigate to="/login" state={{ from: location }} replace />;
+  }
+
+  // ✅ Render dashboard when authenticated
   return (
     <SidebarProvider>
       <AppSidebar />

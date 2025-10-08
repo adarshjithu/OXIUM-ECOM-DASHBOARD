@@ -17,6 +17,7 @@ import ImageEditModal from "@/components/common/ImageEditModal";
 import { useDispatch, useSelector } from "react-redux";
 import type { RootState } from "@/redux/store";
 import { setAllProducts, toggleFeatured, setDealOfTheDay, toggleStatus } from "@/redux/slices/productSlice";
+import EditBasicDetails from "@/components/product/EditBasicDetails";
 
 export default function Products() {
     const [page, setPage] = useState(1);
@@ -33,6 +34,9 @@ export default function Products() {
     const [productId, setProuductId] = useState("");
     const products = useSelector((data: RootState) => data?.product?.products);
     const dispatch = useDispatch();
+    const [basicDetailsModal,setBasicDetailsModal] = useState(false);
+    const [selectedProduct,setSelectedProduct] = useState();
+    const [variantsModalOpen,setVarianstModalOpen]= useState(false)
 
     const statusOptions = [
         { value: "all", label: "All" },
@@ -323,9 +327,13 @@ export default function Products() {
                                                     <Eye className="h-4 w-4 mr-2" />
                                                     View Details
                                                 </DropdownMenuItem>
-                                                <DropdownMenuItem>
+                                                <DropdownMenuItem onClick={()=>{setSelectedProduct(product);setBasicDetailsModal(true)}}>
                                                     <Edit className="h-4 w-4 mr-2" />
-                                                    Edit Product
+                                                    Edit Basic Details
+                                                </DropdownMenuItem>
+                                                <DropdownMenuItem onClick={()=>{navigate(`/product/edit-variant/${product?._id}`)}}>
+                                                    <Edit className="h-4 w-4 mr-2" />
+                                                    Edit Variants
                                                 </DropdownMenuItem>
                                             </DropdownMenuContent>
                                         </DropdownMenu>
@@ -344,6 +352,8 @@ export default function Products() {
             </div>
 
             {imageModalOpen && <ImageEditModal onOpenChange={setImageModalOpen} productId={productId} />}
+
+            {basicDetailsModal&&<EditBasicDetails selectedProduct={selectedProduct} open={basicDetailsModal} setOpen={setBasicDetailsModal}/>}
         </div>
     );
 }

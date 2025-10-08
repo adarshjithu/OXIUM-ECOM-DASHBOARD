@@ -1,27 +1,47 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Eye, EyeOff } from "lucide-react";
 import Ecom from "../assets/Ecom.svg";
 import Admin from "../assets/admin.png";
 import { login } from "@/api/authApi";
 import { useNavigate } from "react-router";
+import { useDispatch } from "react-redux";
+import { setAdminCredentials } from "@/redux/slices/adminAuthSlice";
+import toast from "react-hot-toast";
 
 export default function Login() {
   const [showPassword, setShowPassword] = useState(false);
   const [credential, setCredential] = useState("");
   const [password, setPassword] = useState("");
   const navigation = useNavigate();
+  const dispatch = useDispatch()
 
   const togglePasswordVisibility = () => {
     setShowPassword(!showPassword);
   };
 
   const handleLogin = async () => {
-    const response = await login({ credential, password });
-    if (response.success) {
-      localStorage.setItem("accessToken", response.tocken);
-      navigation("/admin/collections");
+    try{
+
+      const response = await login({ credential, password });
+  
+      if (response.success) {
+        localStorage.setItem("accessToken", response.token);
+        navigation("/dashboard");
+      }
+  
+      dispatch(setAdminCredentials(response?.user))
+    }catch(error){
+      toast.error((error as any).message)
     }
   };
+
+
+  useEffect(()=>{
+    const user = localStorage.getItem("accessToken");
+    if(user){
+      navigation("/dashboard")
+    }
+  },[])
 
   return (
     <div className="min-h-screen bg-white flex">

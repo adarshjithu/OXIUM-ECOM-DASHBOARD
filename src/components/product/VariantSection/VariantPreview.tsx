@@ -7,6 +7,7 @@ import type { Attribute, Variant } from '@/layout/types';
 interface VariantPreviewProps {
   variants: Variant[];
   availableAttributes: Attribute[];
+  setVariants:any
   basePrice: {
     mrp: number;
     sellingPrice: number;
@@ -26,6 +27,7 @@ const VariantPreview: React.FC<VariantPreviewProps> = ({
   variants,
   availableAttributes,
   basePrice,
+  setVariants,
   baseInventory,
   onUpdateVariant,
   onRemoveVariant
@@ -61,6 +63,7 @@ const VariantPreview: React.FC<VariantPreviewProps> = ({
       <div className="space-y-4">
         {variants.map((variant) => (
           <VariantRow
+            setVariants={setVariants}
             key={variant.id}
             variant={variant}
             availableAttributes={availableAttributes}
