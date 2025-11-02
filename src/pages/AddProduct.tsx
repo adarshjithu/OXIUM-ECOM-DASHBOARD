@@ -198,7 +198,7 @@ const AddProduct: React.FC = () => {
     const [variantMode, setVariantMode] = useState<"manual" | "auto">("manual");
     const [variants, setVariants] = useState<Variant[]>([]);
 
-    console.log(variants,'variantas')
+    console.log(variants, "variantas");
     const [selectedAttributes, setSelectedAttributes] = useState<string[]>([]);
     const [attributeValues, setAttributeValues] = useState<{ [key: string]: string[] }>({});
     const [priceRules, setPriceRules] = useState<PriceRule[]>([]);
@@ -292,8 +292,6 @@ const AddProduct: React.FC = () => {
                     axios.get("http://localhost:5000/api/v1/product/attributes?isVariantAttribute=true"),
                 ]);
 
-
-                
                 setCategories(categoriesRes.data.data);
                 setBrands(brandsRes.data.data);
                 setCollections(collectionsRes.data.data.docs);
@@ -335,7 +333,7 @@ const AddProduct: React.FC = () => {
 
             try {
                 const imageUrl = await handleImageUpload(file);
-               
+
                 setValue("thumbnail", imageUrl);
             } catch (error) {
                 console.error("Thumbnail upload failed:", error);
@@ -433,8 +431,7 @@ const AddProduct: React.FC = () => {
 
     // Form submission
     const onSubmit = async (data: FormData) => {
-
-        console.log(data,'asdaffad')
+        console.log(data, "asdaffad");
         setIsLoading(true);
         console.log("Form data:", data);
         console.log("Errors:", errors);
@@ -529,9 +526,7 @@ const AddProduct: React.FC = () => {
 
     // Render Basic Info tab
 
-
-
-    console.log(errors,'errors')
+    console.log(errors, "errors");
     const renderBasicInfo = () => (
         <div className="space-y-2 border-t border-[#cdcdcd]">
             <div className="mt-3">

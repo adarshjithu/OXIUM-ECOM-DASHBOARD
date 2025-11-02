@@ -1,3 +1,5 @@
+'use client';
+
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -22,10 +24,13 @@ import { uploadImage } from "@/api/uploadApi";
 import { useCollectionService } from "@/store/useCollection";
 import { useLocation, useNavigate } from "react-router";
 
+// ... keep imports the same
+
 function AddCollection() {
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [keywordInput, setKeywordInput] = useState("");
+  const [errors, setErrors] = useState<{ [key: string]: string }>({});
   const navigate = useNavigate();
   const location = useLocation();
   const collectionId = location.state || null;
@@ -36,7 +41,6 @@ function AddCollection() {
   const { mutateAsync: createCollection } = useCreateCollection();
   const { data: existingCollection, isLoading } =
     useGetCollectionById(collectionId);
-
   const { mutateAsync: editCollection } = useEditCollection();
 
   const [form, setForm] = useState({
@@ -46,7 +50,7 @@ function AddCollection() {
     metaTitle: "",
     metaDescription: "",
     keywords: [] as string[],
-    sort_order: "",
+    sort_order: "created_ascending",
   });
 
   useEffect(() => {
@@ -120,25 +124,43 @@ function AddCollection() {
     }));
   };
 
+  // Validation now includes sort_order
+  const validateForm = () => {
+    const newErrors: { [key: string]: string } = {};
+    if (!form.title.trim()) newErrors.title = "Title is required";
+    if (!form.handle.trim()) newErrors.handle = "Handle is required";
+    if (!form.description.trim()) newErrors.description = "Description is required";
+    if (!form.sort_order) newErrors.sort_order = "Sort Order is required";
+    if (!imageFile && !imagePreview) newErrors.image = "Image is required";
+
+    setErrors(newErrors);
+    return Object.keys(newErrors).length === 0;
+  };
+
   const handleSave = async () => {
+    if (!validateForm()) return;
+
     let image;
     if (imageFile) {
       const formData = new FormData();
       formData.append("image", imageFile);
       image = await uploadImage(formData);
     }
+
     const reqData = {
       title: form.title,
       handle: form.handle,
       description: form.description,
       collection_type: "custom",
       sort_order: form.sort_order,
-      image: { src: image, alt: form.handle },
-      seo: {
-        title: form.metaTitle,
-        description: form.metaDescription,
-        keywords: form.keywords,
-      },
+      image: { src: image || imagePreview, alt: form.handle },
+      seo: form.metaTitle || form.metaDescription || form.keywords.length
+        ? {
+            title: form.metaTitle,
+            description: form.metaDescription,
+            keywords: form.keywords,
+          }
+        : undefined,
     };
 
     let response;
@@ -147,6 +169,7 @@ function AddCollection() {
     } else {
       response = await createCollection(reqData);
     }
+
     if (response.success) {
       navigate("/admin/collections");
       setForm({
@@ -159,6 +182,8 @@ function AddCollection() {
         sort_order: "",
       });
       setImagePreview(null);
+      setImageFile(null);
+      setErrors({});
     }
   };
 
@@ -174,6 +199,8 @@ function AddCollection() {
       sort_order: "",
     });
     setImagePreview(null);
+    setImageFile(null);
+    setErrors({});
   };
 
   if (isEditMode && isLoading) {
@@ -222,7 +249,11 @@ function AddCollection() {
               value={form.title}
               onChange={handleInputChange}
             />
+            {errors.title && (
+              <p className="text-red-500 text-xs mt-1">{errors.title}</p>
+            )}
           </div>
+
           <div>
             <p className="text-[#09090B] mb-1 text-sm">Handle</p>
             <Input
@@ -231,7 +262,11 @@ function AddCollection() {
               value={form.handle}
               onChange={handleInputChange}
             />
+            {errors.handle && (
+              <p className="text-red-500 text-xs mt-1">{errors.handle}</p>
+            )}
           </div>
+
           <div>
             <p className="text-[#09090B] mb-1 text-sm">Sort order</p>
             <Select value={form.sort_order} onValueChange={handleSortChange}>
@@ -257,9 +292,13 @@ function AddCollection() {
                 </SelectItem>
               </SelectContent>
             </Select>
+            {errors.sort_order && (
+              <p className="text-red-500 text-xs mt-1">{errors.sort_order}</p>
+            )}
           </div>
         </div>
 
+        {/* Description & Image */}
         <div className="mt-6 flex flex-col md:flex-row gap-y-6 gap-x-4 w-full">
           <div className="w-full md:w-1/2">
             <p className="text-[#09090B] mb-1 text-sm">Description</p>
@@ -269,7 +308,11 @@ function AddCollection() {
                 setForm((prev) => ({ ...prev, description: val }))
               }
             />
+            {errors.description && (
+              <p className="text-red-500 text-xs mt-1">{errors.description}</p>
+            )}
           </div>
+
           <div className="w-full md:w-1/2">
             <p className="text-[#09090B] mb-1 text-sm">Upload Logo</p>
             <div className="border-dashed border-2 bg-white border-gray-200 rounded-lg flex flex-col items-center justify-center py-8">
@@ -298,6 +341,7 @@ function AddCollection() {
               >
                 Browse
               </label>
+              <div className="text-xs text-red-500 mt-1">{errors.image}</div>
               <div className="text-xs text-[#71717A] mt-1">
                 JPG, PNG - Max file size 2MB
               </div>
@@ -306,8 +350,9 @@ function AddCollection() {
         </div>
       </div>
 
+      {/* SEO Section */}
       <div className="mt-4 rounded-lg bg-[#F5F5F5] p-4">
-        <h2 className="text-base font-semibold mb-6">SEO Settings</h2>
+        <h2 className="text-base font-semibold mb-6">SEO Settings (Optional)</h2>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-y-6 gap-x-4">
           <div>
             <p className="text-[#09090B] mb-1 text-sm">Meta Title</p>

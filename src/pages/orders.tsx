@@ -2,13 +2,14 @@ import React, { useState, useEffect, useMemo } from "react";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Eye, Search, Tally1Icon, Trash } from "lucide-react";
+import { Edit, Eye, Search, Tally1Icon, Trash } from "lucide-react";
 import moment from "moment";
 import { getOrders, updateOrderStatus } from "@/api/orderApi";
 import toast from "react-hot-toast";
 import { OrderViewModal } from "@/components/modals/orderModal";
 import { TableSkeleton } from "@/components/ui/TableSkeleton";
 import ExcelExport from "@/components/order/ExcelExport";
+import { useNavigate } from "react-router";
 
 
 const getStatusColor = (status: string) => {
@@ -53,6 +54,7 @@ const OrderTable = () => {
     const [page, setPage] = useState(1);
     const [limit] = useState(10); // you can make this selectable
     const [totalPages, setTotalPages] = useState(1);
+    const navigate = useNavigate()
 
     // fetch orders once
     useEffect(() => {
@@ -154,7 +156,7 @@ const OrderTable = () => {
                         }}
                     />
                 </div>
-                <div className="flex items-center gap-2">
+                {/* <div className="flex items-center gap-2">
                     <Button variant="outline" size="sm">
                         Filter
                     </Button>
@@ -162,7 +164,7 @@ const OrderTable = () => {
                         Import
                     </Button>
                     <ExcelExport data={orders} fileName="orders" />
-                </div>
+                </div> */}
             </div>
 
             {/* Table */}
@@ -255,8 +257,11 @@ const OrderTable = () => {
                                         >
                                             <Eye className="w-5 h-5 text-gray-600 hover:text-blue-600 cursor-pointer" />
                                         </button>
-                                        <button className="p-1 rounded hover:bg-gray-100" title="Delete">
+                                        {/* <button className="p-1 rounded hover:bg-gray-100" title="Delete">
                                             <Trash className="w-5 h-5 text-gray-600 hover:text-red-600 cursor-pointer" />
+                                        </button> */}
+                                        <button onClick={()=>navigate(`/admin/orders/${order?._id}`)} className="p-1 rounded hover:bg-gray-100" title="Delete">
+                                            <Edit className="text-blue-600 w-5 h-5 text-gray-600 hover:text-red-600 cursor-pointer" />
                                         </button>
                                     </div>
                                 </TableCell>

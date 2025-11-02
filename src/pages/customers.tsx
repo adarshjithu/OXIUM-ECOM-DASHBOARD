@@ -57,64 +57,76 @@ export default function Customers() {
     return (
         <div className="w-full">
             {/* Filter & Sort Bar */}
-            <div className="bg-white rounded-xl shadow p-4 mb-6 flex flex-wrap gap-3 items-center">
-                <div className="flex flex-col">
-                    <span className="text-xs text-gray-500 mb-1">Search</span>
-                    <Input className="w-48" placeholder="Search..." value={search} onChange={e => setSearch(e.target.value)} />
-                </div>
-                <div className="flex flex-col">
-                    <span className="text-xs text-gray-500 mb-1">Name</span>
-                    <Input className="w-36" placeholder="Name" value={filterName} onChange={e => setFilterName(e.target.value)} />
-                </div>
-                <div className="flex flex-col">
-                    <span className="text-xs text-gray-500 mb-1">Email</span>
-                    <Input className="w-36" placeholder="Email" value={filterEmail} onChange={e => setFilterEmail(e.target.value)} />
-                </div>
-                <div className="flex flex-col">
-                    <span className="text-xs text-gray-500 mb-1">Phone</span>
-                    <Input className="w-32" placeholder="Phone" value={filterPhone} onChange={e => setFilterPhone(e.target.value)} />
-                </div>
-                <div className="flex flex-col">
-                    <span className="text-xs text-gray-500 mb-1">Role</span>
-                    <select className="input w-32 rounded border-gray-300 text-gray-700 px-2 py-2" value={filterRole} onChange={e => setFilterRole(e.target.value)}>
-                        <option value="">All Roles</option>
-                        <option value="customer">Customer</option>
-                        <option value="admin">Admin</option>
-                    </select>
-                </div>
-                <div className="flex flex-col">
-                    <span className="text-xs text-gray-500 mb-1">Blocked</span>
-                    <select className="input w-32 rounded border-gray-300 text-gray-700 px-2 py-2" value={filterBlocked} onChange={e => setFilterBlocked(e.target.value)}>
-                        <option value="">All</option>
-                        <option value="true">Blocked</option>
-                        <option value="false">Not Blocked</option>
-                    </select>
-                </div>
-                <div className="flex flex-col">
-                    <span className="text-xs text-gray-500 mb-1">Deleted</span>
-                    <select className="input w-32 rounded border-gray-300 text-gray-700 px-2 py-2" value={filterDeleted} onChange={e => setFilterDeleted(e.target.value)}>
-                        <option value="">All</option>
-                        <option value="true">Deleted</option>
-                        <option value="false">Not Deleted</option>
-                    </select>
-                </div>
-                <div className="flex flex-col">
-                    <span className="text-xs text-gray-500 mb-1">Sort By</span>
-                    <select className="input w-40 rounded border-gray-300 text-gray-700 px-2 py-2" value={sortBy} onChange={e => setSortBy(e.target.value)}>
-                        <option value="createdAt">Sort by Created</option>
-                        <option value="name">Sort by Name</option>
-                        <option value="email">Sort by Email</option>
-                        <option value="phone">Sort by Phone</option>
-                        <option value="isBlocked">Sort by Blocked</option>
-                        <option value="isDeleted">Sort by Deleted</option>
-                        <option value="role">Sort by Role</option>
-                    </select>
-                </div>
-                <div className="flex flex-col justify-end">
-                    <span className="text-xs text-gray-500 mb-1">Order</span>
-                    <Button variant="outline" className="px-4 py-2 rounded border border-gray-300 text-gray-700 hover:bg-blue-50" onClick={() => setSortOrder(sortOrder === "asc" ? "desc" : "asc")}>{sortOrder === "asc" ? "Asc" : "Desc"}</Button>
-                </div>
-            </div>
+            <div className="bg-white rounded-xl shadow p-4 mb-6 flex flex-wrap gap-4 items-end justify-between">
+  {/* 🔍 Search */}
+  <div className="flex flex-col">
+    <label className="text-xs text-gray-500 mb-1 font-medium">Search</label>
+    <Input
+      className="w-56"
+      placeholder="Search..."
+      value={search}
+      onChange={(e) => setSearch(e.target.value)}
+    />
+  </div>
+
+  {/* 🚫 Blocked Filter */}
+  <div className="flex flex-col">
+    <label className="text-xs text-gray-500 mb-1 font-medium">Blocked</label>
+    <select
+      className="w-40 rounded-md border border-gray-300 px-3 py-2 text-gray-700 text-sm focus:ring-2 focus:ring-blue-200 focus:outline-none"
+      value={filterBlocked}
+      onChange={(e) => setFilterBlocked(e.target.value)}
+    >
+      <option value="">All</option>
+      <option value="true">Blocked</option>
+      <option value="false">Not Blocked</option>
+    </select>
+  </div>
+
+  {/* ❌ Deleted Filter */}
+  <div className="flex flex-col">
+    <label className="text-xs text-gray-500 mb-1 font-medium">Deleted</label>
+    <select
+      className="w-40 rounded-md border border-gray-300 px-3 py-2 text-gray-700 text-sm focus:ring-2 focus:ring-blue-200 focus:outline-none"
+      value={filterDeleted}
+      onChange={(e) => setFilterDeleted(e.target.value)}
+    >
+      <option value="">All</option>
+      <option value="true">Deleted</option>
+      <option value="false">Not Deleted</option>
+    </select>
+  </div>
+
+  {/* 🔽 Sort By */}
+  <div className="flex flex-col">
+    <label className="text-xs text-gray-500 mb-1 font-medium">Sort By</label>
+    <select
+      className="w-48 rounded-md border border-gray-300 px-3 py-2 text-gray-700 text-sm focus:ring-2 focus:ring-blue-200 focus:outline-none"
+      value={sortBy}
+      onChange={(e) => setSortBy(e.target.value)}
+    >
+      <option value="createdAt">Created Date</option>
+      <option value="name">Name</option>
+      <option value="email">Email</option>
+      <option value="phone">Phone</option>
+      <option value="isBlocked">Blocked</option>
+      <option value="isDeleted">Deleted</option>
+      <option value="role">Role</option>
+    </select>
+  </div>
+
+  {/* ↕️ Sort Order */}
+  <div className="flex flex-col">
+    <label className="text-xs text-gray-500 mb-1 font-medium">Order</label>
+    <Button
+      variant="outline"
+      className="px-5 py-2 text-sm rounded-md border border-gray-300 text-gray-700 hover:bg-blue-50 transition-all"
+      onClick={() => setSortOrder(sortOrder === 'asc' ? 'desc' : 'asc')}
+    >
+      {sortOrder === 'asc' ? 'Ascending ↑' : 'Descending ↓'}
+    </Button>
+  </div>
+</div>
 
             <div className="rounded-md border">
                 <Table>

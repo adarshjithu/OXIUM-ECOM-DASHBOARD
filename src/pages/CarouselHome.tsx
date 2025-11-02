@@ -110,7 +110,7 @@ const CarouselHome: React.FC = () => {
         <div className="max-w-5xl mx-auto p-8">
             <div className="flex justify-end mb-8">
                 <button
-                    className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg shadow hover:bg-blue-700 font-semibold text-base transition"
+                    className="flex items-center gap-2 px-4 py-2 bg-[#0D2C8D] text-white rounded-lg shadow hover:bg-blue-700 font-semibold text-base transition"
                     onClick={addCarousel}
                 >
                     <Plus className="w-5 h-5" /> Add New Carousel

@@ -109,7 +109,7 @@ export default function Products() {
                 <div className="flex items-center justify-between">
                     <div>
                         <h1 className="text-3xl font-bold text-gray-900">Products</h1>
-                        <p className="text-gray-600 mt-1">Manage your product catalog and inventory</p>
+                       
                     </div>
                     <div className="flex items-center gap-3">
                         <Button onClick={() => location.reload()} variant="outline" size="sm" className="bg-white border-gray-200 hover:bg-gray-50">
@@ -117,7 +117,7 @@ export default function Products() {
                             Refresh
                         </Button>
                         <Button
-                            className="bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white shadow-lg"
+                            className="bg-gradient-to-r from-[#0D2C8D] to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white shadow-lg"
                             onClick={() => navigate("/products/add")}
                         >
                             <Plus className="h-4 w-4 mr-2" />

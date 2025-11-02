@@ -1,13 +1,16 @@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Star, ThumbsUp, ThumbsDown, Check, X, Clock, ChevronLeft, ChevronRight, ArrowDownWideNarrow, Settings2 } from "lucide-react";
+import { Star, ThumbsUp, ThumbsDown, Check, X, Clock, ChevronLeft, ChevronRight, ArrowDownWideNarrow, Settings2, Tag } from "lucide-react";
 
 import { useGetReviews, useUpdateReviewStatus } from "@/store/useReviews";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { useState } from "react";
 const dummyUser = "https://tse3.mm.bing.net/th/id/OIP.UCL14P68pN74fd8s7TLgZwAAAA?pid=Api&P=0&h=180";
 
 export default function ReviewListing() {
+
+    const [filterStatus,setFilterStatus] = useState('all')
     const formatDate = (dateString: string) => {
         return new Date(dateString).toLocaleDateString("en-US", {
             year: "numeric",
@@ -39,24 +42,55 @@ export default function ReviewListing() {
         }
     };
 
-    const { data } = useGetReviews({});
+    const { data } = useGetReviews({status:filterStatus});
+    console.log(data,'data')
+    
    const {mutate} = useUpdateReviewStatus()
 
    
 
     return (
         <div className="w-full relative">
-            <div className="flex items-start justify-between py-4">
-                <div className="flex flex-col">
-                    <span className="text-sm font-medium text-slate-500">Total Reviews</span>
-                    <span className="text-lg font-semibold text-indigo-700">{data?.reviews.length}</span>
+            <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-6 mb-2">
+                <div>
+                    <h1 className="text-4xl font-extrabold text-gray-900 tracking-tight">Reviews</h1>
+                   
                 </div>
-                <div className="flex gap-2">
-                    <Button variant="outline" className="border-slate-300 hover:bg-indigo-50 hover:text-indigo-700">
-                        Filter <Settings2 className="ml-2 h-4 w-4 text-indigo-600" />
-                    </Button>
-                    <Button variant="outline" className="border-slate-300 hover:bg-indigo-50 hover:text-indigo-700">
-                        Sort <ArrowDownWideNarrow className="ml-2 h-4 w-4 text-indigo-600" />
+                <div className="flex-1 flex items-center gap-4 justify-end">
+                    <div className="bg-white rounded-xl shadow-md p-5 flex items-center gap-4 border-t-4 border-blue-400">
+                        <Tag className="h-8 w-8 text-blue-500" />
+                        <div>
+                            <p className="text-sm text-gray-500 font-medium">Total Reviews</p>
+                            <p className="text-2xl font-bold text-gray-900">{data?.totalPages}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {/* Filter Bar */}
+            <div className="flex flex-wrap items-end bg-gradient-to-r from-blue-50 to-blue-100 rounded-2xl shadow-lg p-6 mb-4 border border-blue-100">
+                <div className="flex flex-wrap gap-6 flex-1">
+                    
+                    <div className="flex flex-col min-w-[140px]">
+                        <span className="text-xs font-semibold text-blue-900 mb-1">Status</span>
+                        <select
+                            className="w-full rounded-lg border border-blue-200 bg-white px-3 py-2 text-gray-800 focus:ring-2 focus:ring-blue-300 focus:border-blue-400 transition-all shadow-sm"
+                            value={filterStatus}
+                            onChange={(e) => setFilterStatus(e.target.value)}
+                        >
+                            <option value="all">All</option>
+                            <option value="Approved">Approved</option>
+                            <option value="Rejected">Rejected</option>
+                            <option value="Pending">Pending</option>
+                        </select>
+                    </div>
+                </div>
+                <div className="flex flex-col justify-end min-w-[180px] ml-auto">
+                    <Button
+                        variant="outline"
+                        className="bg-[#0D2C8D] to-blue-700 text-white hover:from-blue-700 hover:to-blue-800 hover:shadow-lg border-0 rounded-lg px-6 py-2 font-semibold text-base transition-all shadow-md"
+                        
+                    >
+                        Add Brand
                     </Button>
                 </div>
             </div>

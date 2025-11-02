@@ -47,7 +47,7 @@ export default function Brands() {
             <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-6 mb-2">
                 <div>
                     <h1 className="text-4xl font-extrabold text-gray-900 tracking-tight">Brands</h1>
-                    <p className="text-gray-600 mt-2 text-lg">Manage your product brands and manufacturers</p>
+                   
                 </div>
                 <div className="flex-1 flex items-center gap-4 justify-end">
                     <div className="bg-white rounded-xl shadow-md p-5 flex items-center gap-4 border-t-4 border-blue-400">
@@ -87,7 +87,7 @@ export default function Brands() {
                 <div className="flex flex-col justify-end min-w-[180px] ml-auto">
                     <Button
                         variant="outline"
-                        className="bg-gradient-to-r from-blue-600 to-blue-700 text-white hover:from-blue-700 hover:to-blue-800 hover:shadow-lg border-0 rounded-lg px-6 py-2 font-semibold text-base transition-all shadow-md"
+                        className="bg-[#0D2C8D] to-blue-700 text-white hover:from-blue-700 hover:to-blue-800 hover:shadow-lg border-0 rounded-lg px-6 py-2 font-semibold text-base transition-all shadow-md"
                         onClick={() => setAddBrandOpen(true)}
                     >
                         Add Brand

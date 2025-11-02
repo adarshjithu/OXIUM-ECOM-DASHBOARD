@@ -1,5 +1,5 @@
 import { getProductById, updateProductVariants } from "@/api/productApi";
-import { deleteImage } from "@/api/uploadApi";
+import { deleteImage, deleteImageFromS3 } from "@/api/uploadApi";
 import EditVariantComponent from "@/components/EditProduct/Variants";
 
 import { useEffect, useState } from "react";
@@ -9,6 +9,8 @@ import { useParams } from "react-router";
 function EditVariant() {
     const { id } = useParams();
     const [variants, setVariants] = useState<any>([]);
+
+    console.log(variants,'variants')
     const [availableAttributes, setAvailableAttributes] = useState<any>([]); // pass attributes here if needed
 
     const handleSave = async () => {
@@ -47,7 +49,7 @@ function EditVariant() {
 
         // Find the variant
         const index = variants.findIndex((obj: any) => obj?.sku === variantId);
-        console.log(index);
+       
 
         if (index === -1) {
             return Promise.resolve(); // nothing to remove
@@ -56,7 +58,7 @@ function EditVariant() {
         const images = variants[index].images;
 
         if (images?.length > 0) {
-            return Promise.all(images.map((img: any, i: number) => deleteImage({ url: img })))
+            return Promise.all(images.map((img: any, i: number) => deleteImageFromS3({ url: img  })))
                 .then(() => {
                     console.log("All images deleted for variant:", variantId);
                 })
@@ -68,20 +70,17 @@ function EditVariant() {
         return Promise.resolve();
     };
 
-    const onUpdate = (sku: string, field = "images", images: string[]) => {
-        setVariants((prev: any) => {
-            return prev?.map((obj: any) => {
-                return obj?.sku === sku ? { ...obj, images: images } : obj;
-            });
-        });
-    };
+ const onUpdate = (id: string, field: string, value: any) => {
+    
+  
+  };
 
     return (
         <div className="space-y-4">
             {variants?.map((variant: any, index: number) => (
                 <EditVariantComponent
                     key={index}
-                    variant={{ ...variant, id: variant?.sku }}
+                    variant={{...variant,id:index} }
                     availableAttributes={availableAttributes}
                     onUpdate={onUpdate}
                     onRemove={handleRemoveVariant}

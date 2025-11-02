@@ -48,7 +48,7 @@ import {
         {/* Footer */}
         <SidebarFooter className="px-6 py-4 border-t border-gray-100">
           <div className="flex items-center gap-3 mb-4">
-            <div className="w-9 h-9 rounded-full bg-gray-200 flex items-center justify-center">
+            {/* <div className="w-9 h-9 rounded-full bg-gray-200 flex items-center justify-center">
               {sidebarData.user.avatar ? (
                 <img
                   src={sidebarData.user.avatar}
@@ -68,16 +68,16 @@ import {
               <span className="text-xs text-gray-500 leading-tight">
                 {sidebarData.user.email}
               </span>
-            </div>
+            </div> */}
           </div>
   
           {/* ✅ Blue Logout button */}
-          <button
+          {/* <button
             onClick={handleLogout}
             className="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-4 rounded-lg transition duration-200"
           >
             Logout
-          </button>
+          </button> */}
         </SidebarFooter>
   
         <SidebarRail />

@@ -33,6 +33,7 @@ import CarouselHome from '@/pages/CarouselHome';
 import Reviews from '@/pages/reviews';
 import AddProductData from '@/pages/AddProductData';
 import EditVariant from '@/pages/EditVariant';
+import OrderDetails from '@/pages/OrderDetails';
 
 const privateRoutes = [
   {
@@ -44,7 +45,7 @@ const privateRoutes = [
         children: [
           {
             title: 'Dashboard',
-            path: '/dashboard',
+            path: '/',
             icon: LayoutGrid,
             element: <Dashboard/>,
           },
@@ -171,29 +172,36 @@ const privateRoutes = [
             path: '/admin/reviews',
             element: <Reviews/>,
           },
+          {
+            title: 'Order Details',
+            icon: LucideFileDigit,
+            path: '/admin/orders/:orderId',
+            element: <OrderDetails/>,
+            hide:true
+          },
 
-          {
-            title: 'Content',
-            icon: Image,
-            children: [
-              {
-                title: 'Content',
-                path: '/content',
-                element: <h1>Content</h1>,
-              },
-            ],
-          },
-          {
-            title: 'Analytics',
-            icon: ChartColumnBig,
-            children: [
-              {
-                title: 'Analytics',
-                path: '/analytics',
-                element: <h1>Analytics</h1>,
-              },
-            ],
-          },
+          // {
+          //   title: 'Content',
+          //   icon: Image,
+          //   children: [
+          //     {
+          //       title: 'Content',
+          //       path: '/content',
+          //       element: <h1>Content</h1>,
+          //     },
+          //   ],
+          // },
+          // {
+          //   title: 'Analytics',
+          //   icon: ChartColumnBig,
+          //   children: [
+          //     {
+          //       title: 'Analytics',
+          //       path: '/analytics',
+          //       element: <h1>Analytics</h1>,
+          //     },
+          //   ],
+          // },
         ],
       },
     ],

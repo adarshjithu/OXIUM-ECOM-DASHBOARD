@@ -56,7 +56,7 @@ export default function Categories() {
                 <div className="flex items-center justify-between py-6 px-2 md:px-0">
                     <div>
                         <h1 className="text-3xl font-extrabold text-gray-900 tracking-tight">Categories</h1>
-                        <p className="text-gray-500 mt-1 text-base">Manage your product categories and hierarchy</p>
+                        
                     </div>
                     <div className="flex flex-col items-end">
                         <span className="text-xs font-medium text-gray-500">Total Categories</span>
@@ -104,7 +104,7 @@ export default function Categories() {
                     <div className="flex flex-col justify-end min-w-[140px]">
                         <Button
                             variant="outline"
-                            className="bg-gradient-to-r from-blue-600 to-blue-700 text-white hover:from-blue-700 hover:to-blue-800 hover:shadow-lg border-0 rounded-lg px-6 py-2 font-semibold text-base transition-all shadow-md"
+                            className="bg-[#0D2C8D] text-white hover:from-blue-700 hover:to-blue-800 hover:shadow-lg border-0 rounded-lg px-6 py-2 font-semibold text-base transition-all shadow-md"
                             onClick={() => setAddCategoryOpen(true)}
                         >
                             Add Category

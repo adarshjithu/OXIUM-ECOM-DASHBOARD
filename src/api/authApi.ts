@@ -8,6 +8,14 @@ export const sendOTP = async (data: any): Promise<any | null> => {
         throw error.response.data;
     }
 };
+export const adminLogin = async (data: any): Promise<any | null> => {
+    try {
+        const response = await axiosInstance.post(`/admin/login`, data);
+        return response.data;
+    } catch (error: any) {
+        throw error.response.data;
+    }
+};
 
 export const verifyOTP = async (data: any): Promise<any | null> => {
     try {

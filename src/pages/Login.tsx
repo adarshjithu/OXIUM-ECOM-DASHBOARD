@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Eye, EyeOff } from "lucide-react";
 import Ecom from "../assets/Ecom.svg";
 import Admin from "../assets/admin.png";
-import { login } from "@/api/authApi";
+import { adminLogin, login } from "@/api/authApi";
 import { useNavigate } from "react-router";
 import { useDispatch } from "react-redux";
 import { setAdminCredentials } from "@/redux/slices/adminAuthSlice";
@@ -22,7 +22,7 @@ export default function Login() {
   const handleLogin = async () => {
     try{
 
-      const response = await login({ credential, password });
+      const response = await adminLogin({ credential, password });
   
       if (response.success) {
         localStorage.setItem("accessToken", response.token);
@@ -37,7 +37,7 @@ export default function Login() {
 
 
   useEffect(()=>{
-    const user = localStorage.getItem("accessToken");
+    const user = localStorage.getItem("adminInfo");
     if(user){
       navigation("/dashboard")
     }

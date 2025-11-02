@@ -27,6 +27,7 @@ import { SalesChart } from "@/components/dashboard/SalesChart";
 import { CustomerChart } from "@/components/dashboard/CustomerChart";
 import { useNavigate, useSearchParams } from "react-router";
 import { useSelector } from "react-redux";
+import { MonthlyChart } from "@/components/dashboard/MonthlyChart";
 
 const quickActions = [
     {
@@ -78,7 +79,7 @@ function Dashboard() {
                 // transform API object into metrics cards
                 const newMetrics = [
                     {
-                        title: "Total Revenue",
+                        title: "TOTAL REVENUE",
                         value: `${d?.totalSales ?? 0}`,
 
                         isPositive: true,
@@ -86,7 +87,7 @@ function Dashboard() {
                         color: "from-blue-500 to-blue-600",
                     },
                     {
-                        title: "Total Orders",
+                        title: "TOTAL ORDERS",
                         value: d?.totalOrders ?? 0,
 
                         isPositive: true,
@@ -94,7 +95,7 @@ function Dashboard() {
                         color: "from-green-500 to-green-600",
                     },
                     {
-                        title: "Products",
+                        title: "PRODUCTS",
                         value: d?.totalProducts ?? 0,
 
                         isPositive: true,
@@ -102,37 +103,37 @@ function Dashboard() {
                         color: "from-purple-500 to-purple-600",
                     },
                     {
-                        title: "Active Customers",
+                        title: "ACTIVE CUSTOMERS",
                         value: d?.activeCustomers ?? 0,
 
                         isPositive: true,
                         icon: Users,
                         color: "from-orange-500 to-orange-600",
                     },
-                    {
-                        title: "Today Sales",
-                        value: `${d?.todaySales ?? 0}`,
+                    // {
+                    //     title: "Today Sales",
+                    //     value: `${d?.todaySales ?? 0}`,
 
-                        isPositive: true,
-                        icon: DollarSign,
-                        color: "from-pink-500 to-pink-600",
-                    },
-                    {
-                        title: "Month Sales",
-                        value: `${d?.monthSales ?? 0}`,
+                    //     isPositive: true,
+                    //     icon: DollarSign,
+                    //     color: "from-pink-500 to-pink-600",
+                    // },
+                    // {
+                    //     title: "Month Sales",
+                    //     value: `${d?.monthSales ?? 0}`,
 
-                        isPositive: true,
-                        icon: DollarSign,
-                        color: "from-teal-500 to-teal-600",
-                    },
-                    {
-                        title: `Year Sales (${d?.selectedYear ?? new Date().getFullYear()})`,
-                        value: `${d?.yearSales ?? 0}`,
+                    //     isPositive: true,
+                    //     icon: DollarSign,
+                    //     color: "from-teal-500 to-teal-600",
+                    // },
+                    // {
+                    //     title: `Year Sales (${d?.selectedYear ?? new Date().getFullYear()})`,
+                    //     value: `${d?.yearSales ?? 0}`,
 
-                        isPositive: true,
-                        icon: DollarSign,
-                        color: "from-indigo-500 to-indigo-600",
-                    },
+                    //     isPositive: true,
+                    //     icon: DollarSign,
+                    //     color: "from-indigo-500 to-indigo-600",
+                    // },
                 ];
                 setMetrics(newMetrics);
                 setLoading(false);
@@ -368,7 +369,7 @@ function Dashboard() {
             </div>
 
             <h1 className="text-4xl font-bold mt-5">Sales</h1>
-
+             <MonthlyChart type="month" data={monthlySales}/>
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-8 mt-12">
                 <SalesChart data={weeklySales} type="week" />
                 <SalesChart data={monthlySales} type="month" />
