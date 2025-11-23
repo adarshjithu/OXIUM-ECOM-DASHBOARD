@@ -84,7 +84,7 @@ export default function ReviewListing() {
                         </select>
                     </div>
                 </div>
-                <div className="flex flex-col justify-end min-w-[180px] ml-auto">
+                {/* <div className="flex flex-col justify-end min-w-[180px] ml-auto">
                     <Button
                         variant="outline"
                         className="bg-[#0D2C8D] to-blue-700 text-white hover:from-blue-700 hover:to-blue-800 hover:shadow-lg border-0 rounded-lg px-6 py-2 font-semibold text-base transition-all shadow-md"
@@ -92,7 +92,7 @@ export default function ReviewListing() {
                     >
                         Add Brand
                     </Button>
-                </div>
+                </div> */}
             </div>
 
             <div className="rounded-md border border-slate-200">

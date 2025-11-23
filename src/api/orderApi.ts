@@ -24,3 +24,11 @@ export const getOrderById = async (orderId:string): Promise<any | null> => {
    return erroHandler(error)
   }
 };
+export const updatePaymentStatus = async (orderId:string,status:string): Promise<any | null> => {
+  try {
+    const response = await axiosInstance.patch(`/admin/orders/payment-status/${orderId}`,{status:status} );
+    return response.data;
+  } catch (error: any) {
+   return erroHandler(error)
+  }
+};

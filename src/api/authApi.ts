@@ -1,4 +1,5 @@
-import axiosInstance from "./axiosintercepter";
+import toast from "react-hot-toast";
+import axiosInstance, { erroHandler, ErrorHandler } from "./axiosintercepter";
 
 export const sendOTP = async (data: any): Promise<any | null> => {
     try {
@@ -13,7 +14,9 @@ export const adminLogin = async (data: any): Promise<any | null> => {
         const response = await axiosInstance.post(`/admin/login`, data);
         return response.data;
     } catch (error: any) {
-        throw error.response.data;
+        const message = ErrorHandler(error);
+        toast.error(message);
+        throw error;
     }
 };
 

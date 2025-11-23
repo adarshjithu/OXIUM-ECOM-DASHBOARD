@@ -4,13 +4,12 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Edit, Eye, Search, Tally1Icon, Trash } from "lucide-react";
 import moment from "moment";
-import { getOrders, updateOrderStatus } from "@/api/orderApi";
+import { getOrders, updateOrderStatus, updatePaymentStatus } from "@/api/orderApi";
 import toast from "react-hot-toast";
 import { OrderViewModal } from "@/components/modals/orderModal";
 import { TableSkeleton } from "@/components/ui/TableSkeleton";
 import ExcelExport from "@/components/order/ExcelExport";
 import { useNavigate } from "react-router";
-
 
 const getStatusColor = (status: string) => {
     switch (status) {
@@ -54,7 +53,19 @@ const OrderTable = () => {
     const [page, setPage] = useState(1);
     const [limit] = useState(10); // you can make this selectable
     const [totalPages, setTotalPages] = useState(1);
-    const navigate = useNavigate()
+    const navigate = useNavigate();
+
+    const handlePaymentChange = async (orderId: string, status: string) => {
+        try {
+            await updatePaymentStatus(orderId, status);
+            toast.success("Payment status updated");
+            setOrders((prev: any) =>
+                prev.map((obj: any) => (obj?._id == orderId ? { ...obj, paymentDetails: { ...obj?.paymentDetails, paymentStatus: status } } : obj))
+            );
+        } catch (err) {
+            toast.error(err as string);
+        }
+    };
 
     // fetch orders once
     useEffect(() => {
@@ -168,108 +179,127 @@ const OrderTable = () => {
             </div>
 
             {/* Table */}
-            { isLoading?<TableSkeleton/>:<Table>
-                <TableHeader className="bg-gray-100">
-                    <TableRow>
-                        <TableHead>Order ID</TableHead>
-                        <TableHead>Date & Time</TableHead>
-                        <TableHead>Customer</TableHead>
-                        <TableHead>Items</TableHead>
-                        <TableHead>Total</TableHead>
-                        <TableHead>Payment Method</TableHead>
-                        <TableHead>Payment Status</TableHead>
-                        <TableHead>Order Status</TableHead>
-                        <TableHead>Ordered Date</TableHead>
-                        <TableHead>Delivery Method</TableHead>
-                        <TableHead className="text-right">Actions</TableHead>
-                    </TableRow>
-                </TableHeader>
-                <TableBody>
-                    { error ? (
+            {isLoading ? (
+                <TableSkeleton />
+            ) : (
+                <Table>
+                    <TableHeader className="bg-gray-100">
                         <TableRow>
-                            <TableCell colSpan={11} className="text-center py-8 text-red-500">
-                                {error}
-                            </TableCell>
+                            <TableHead>Order ID</TableHead>
+                            <TableHead>Date & Time</TableHead>
+                            <TableHead>Customer</TableHead>
+                            <TableHead>Items</TableHead>
+                            <TableHead>Total</TableHead>
+                            <TableHead>Payment Method</TableHead>
+                            <TableHead>Payment Status</TableHead>
+                            <TableHead>Order Status</TableHead>
+                            <TableHead>Ordered Date</TableHead>
+                            <TableHead>Delivery Method</TableHead>
+                            <TableHead className="text-right">Actions</TableHead>
                         </TableRow>
-                    ) : filteredOrders.length === 0 ? (
-                        <TableRow>
-                            <TableCell colSpan={11} className="text-center py-8">
-                                No orders found.
-                            </TableCell>
-                        </TableRow>
-                    ) : (
-                        filteredOrders.map((order, idx) => (
-                            <TableRow key={order._id} className={`${idx % 2 === 0 ? "bg-white" : "bg-gray-50"} hover:bg-gray-100`}>
-                                <TableCell className="font-medium text-blue-600 cursor-pointer">{order.orderNumber}</TableCell>
-                                <TableCell>
-                                    {moment(order.createdAt).format("DD MMM YYYY")}
-                                    <div className="text-xs text-gray-500">{moment(order.createdAt).format("hh:mm A")}</div>
-                                </TableCell>
-                                <TableCell>
-                                    <div className="font-semibold">{order.userId.name}</div>
-                                    <div className="text-sm text-gray-500">{order.shippingAddress.phone}</div>
-                                </TableCell>
-                                <TableCell>
-                                    {order.items.length} item
-                                    {order.items.length !== 1 ? "s" : ""}
-                                </TableCell>
-                                <TableCell>
-                                    AED {order.totalAmount.toFixed(2)}
-                                    {order.discount > 0 && <div className="text-xs text-green-600">Saved AED {order.discount.toFixed(2)}</div>}
-                                </TableCell>
-                                <TableCell>{order.paymentDetails.paymentMethod || "—"}</TableCell>
-                                <TableCell>
-                                    <span
-                                        className={`px-2 py-1 rounded-full text-xs font-semibold ${getPaymentStatusColor(
-                                            order.paymentDetails.paymentStatus
-                                        )}`}
-                                    >
-                                        {order.paymentDetails.paymentStatus}
-                                    </span>
-                                </TableCell>
-                                <TableCell>
-                                    <select onChange={(e) => handleStatusChange(order?._id, e.target.value)} value={order?.orderStatus} name="" id="">
-                                        <option value="PLACED">PLACED</option>
-                                        <option value="DELIVERED">DELIVERED</option>
-                                        <option value="SHIPPED">SHIPPED</option>
-                                        <option value="CANCELLED">CANCELLED</option>
-                                    </select>
-                                </TableCell>
-                                <TableCell>
-                                    <span className={`px-2 py-1 rounded-full text-xs font-semibold ${getStatusColor(order.deliveryStatus)}`}>
-                                        {new Date(order?.createdAt).toDateString()}
-                                    </span>
-                                </TableCell>
-                                <TableCell>
-                                    <span className="px-2 py-1 rounded-full text-xs font-semibold bg-gray-100 text-gray-700">
-                                        {order.deliveryMethod || "Free Shipping"}
-                                    </span>
-                                </TableCell>
-                                <TableCell className="text-right">
-                                    <div className="flex items-center justify-end gap-2">
-                                        <button
-                                            onClick={() => {
-                                                setSelectedOrderId(order?._id);
-                                                setIsModalOpen(true);
-                                            }}
-                                            className="p-1 rounded hover:bg-gray-100"
-                                            title="View"
-                                        >
-                                            <Eye className="w-5 h-5 text-gray-600 hover:text-blue-600 cursor-pointer" />
-                                        </button>
-                                        {/* <button className="p-1 rounded hover:bg-gray-100" title="Delete">
-                                            <Trash className="w-5 h-5 text-gray-600 hover:text-red-600 cursor-pointer" />
-                                        </button> */}
-                                        <button onClick={()=>navigate(`/admin/orders/${order?._id}`)} className="p-1 rounded hover:bg-gray-100" title="Delete">
-                                            <Edit className="text-blue-600 w-5 h-5 text-gray-600 hover:text-red-600 cursor-pointer" />
-                                        </button>
-                                    </div>
+                    </TableHeader>
+                    <TableBody>
+                        {error ? (
+                            <TableRow>
+                                <TableCell colSpan={11} className="text-center py-8 text-red-500">
+                                    {error}
                                 </TableCell>
                             </TableRow>
-                        ))
-                    )}
-                </TableBody>
-            </Table>}
+                        ) : filteredOrders.length === 0 ? (
+                            <TableRow>
+                                <TableCell colSpan={11} className="text-center py-8">
+                                    No orders found.
+                                </TableCell>
+                            </TableRow>
+                        ) : (
+                            filteredOrders.map((order, idx) => (
+                                <TableRow key={order._id} className={`${idx % 2 === 0 ? "bg-white" : "bg-gray-50"} hover:bg-gray-100`}>
+                                    <TableCell className="font-medium text-blue-600 cursor-pointer">{order.orderNumber}</TableCell>
+                                    <TableCell>
+                                        {moment(order.createdAt).format("DD MMM YYYY")}
+                                        <div className="text-xs text-gray-500">{moment(order.createdAt).format("hh:mm A")}</div>
+                                    </TableCell>
+                                    <TableCell>
+                                        <div className="font-semibold">{order.userId.name}</div>
+                                        <div className="text-sm text-gray-500">{order.shippingAddress.phone}</div>
+                                    </TableCell>
+                                    <TableCell>
+                                        {order.items.length} item
+                                        {order.items.length !== 1 ? "s" : ""}
+                                    </TableCell>
+                                    <TableCell>
+                                        AED {order.totalAmount.toFixed(2)}
+                                        {order.discount > 0 && <div className="text-xs text-green-600">Saved AED {order.discount.toFixed(2)}</div>}
+                                    </TableCell>
+                                    <TableCell>{order.paymentDetails.paymentMethod || "—"}</TableCell>
+                                    <TableCell>
+                                        <select
+                                            className={`px-2 py-1 rounded-full text-xs font-semibold ${getPaymentStatusColor(
+                                                order.paymentDetails.paymentStatus
+                                            )}`}
+                                            value={order.paymentDetails.paymentStatus}
+                                            onChange={(e) => handlePaymentChange(order._id, e.target.value)}
+                                        >
+                                            <option value="COMPLETED">COMPLETED</option>
+                                            <option value="PENDING">PENDING</option>
+                                            <option value="REFUNDED">REFUNDED</option>
+                                            <option value="FAILED">FAILED</option>
+                                        </select>
+                                    </TableCell>
+
+                                    <TableCell>
+                                        <select
+                                            onChange={(e) => handleStatusChange(order?._id, e.target.value)}
+                                            value={order?.orderStatus}
+                                            name=""
+                                            id=""
+                                        >
+                                            <option value="PLACED">PLACED</option>
+                                            <option value="DELIVERED">DELIVERED</option>
+                                            <option value="SHIPPED">SHIPPED</option>
+                                            <option value="CANCELLED">CANCELLED</option>
+                                        </select>
+                                    </TableCell>
+                                    <TableCell>
+                                        <span className={`px-2 py-1 rounded-full text-xs font-semibold ${getStatusColor(order.deliveryStatus)}`}>
+                                            {new Date(order?.createdAt).toDateString()}
+                                        </span>
+                                    </TableCell>
+                                    <TableCell>
+                                        <span className="px-2 py-1 rounded-full text-xs font-semibold bg-gray-100 text-gray-700">
+                                            {order.deliveryMethod || "Free Shipping"}
+                                        </span>
+                                    </TableCell>
+                                    <TableCell className="text-right">
+                                        <div className="flex items-center justify-end gap-2">
+                                            <button
+                                                onClick={() => {
+                                                    setSelectedOrderId(order?._id);
+                                                    setIsModalOpen(true);
+                                                }}
+                                                className="p-1 rounded hover:bg-gray-100"
+                                                title="View"
+                                            >
+                                                <Eye className="w-5 h-5 text-gray-600 hover:text-blue-600 cursor-pointer" />
+                                            </button>
+                                            {/* <button className="p-1 rounded hover:bg-gray-100" title="Delete">
+                                            <Trash className="w-5 h-5 text-gray-600 hover:text-red-600 cursor-pointer" />
+                                        </button> */}
+                                            <button
+                                                onClick={() => navigate(`/admin/orders/${order?._id}`)}
+                                                className="p-1 rounded hover:bg-gray-100"
+                                                title="Delete"
+                                            >
+                                                <Edit className="text-blue-600 w-5 h-5 text-gray-600 hover:text-red-600 cursor-pointer" />
+                                            </button>
+                                        </div>
+                                    </TableCell>
+                                </TableRow>
+                            ))
+                        )}
+                    </TableBody>
+                </Table>
+            )}
             {isModalOpen && <OrderViewModal orderId={selectedOrderId} setIsModalOpen={setIsModalOpen} />}
 
             {/* Pagination */}

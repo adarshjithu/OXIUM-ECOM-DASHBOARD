@@ -1,5 +1,7 @@
-import { useState, useEffect, useMemo } from "react";
-import { Outlet, useLocation, Navigate } from "react-router-dom";
+import { useEffect, useMemo } from "react";
+import { Outlet, useLocation, Navigate, useNavigate } from "react-router-dom";
+import { useSelector } from "react-redux";
+
 import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { AppSidebar } from "./app-sidebar";
 import { Separator } from "@radix-ui/react-separator";
@@ -7,17 +9,14 @@ import { DashboardRoutes } from "@/router/router";
 import type { NavItem } from "@/layout/types";
 import { NavUser } from "./nav-user";
 import { useSidebarData } from "./sidebar-data";
+import type { RootState } from "@/redux/store";
 
 export default function Layout() {
   const location = useLocation();
   const { sidebarData } = useSidebarData();
-  const [isAuthenticated, setIsAuthenticated] = useState<boolean | null>(null);
-
-  // ✅ Check authentication (using localStorage)
-  useEffect(() => {
-    const accessToken = localStorage.getItem("accessToken");
-    setIsAuthenticated(!!accessToken);
-  }, []);
+  const navigate = useNavigate()
+  // ✅ Get adminData from Redux
+  const adminData = useSelector((state: RootState) => state.admin.adminInfo);
 
   // Utility: Match paths
   const matchesPath = (routePath: string, pathname: string): boolean => {
@@ -65,15 +64,15 @@ export default function Layout() {
 
   const pageTitle = useMemo(() => findRouteTitle(location.pathname), [location.pathname]);
 
-  // 🕒 Wait for check before rendering
-  if (isAuthenticated === null) {
-    return <div>Loading...</div>;
-  }
 
+  useEffect(()=>{
+    console.log(adminData,'admindata')
+    if (!adminData) {
+       navigate("/login") 
+    }
+
+  },[])
   // ⛔ Redirect unauthenticated users
-  if (!isAuthenticated) {
-    return <Navigate to="/login" state={{ from: location }} replace />;
-  }
 
   // ✅ Render dashboard when authenticated
   return (

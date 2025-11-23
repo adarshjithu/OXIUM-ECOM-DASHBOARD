@@ -31,16 +31,48 @@ export const erroHandler = (error: any) => {
     return Promise.reject("An enexpected error occured" as string);
 };
 
+axiosInstance.interceptors.request.use(
+    (config) => {
+        const token = localStorage.getItem("ecom-admin-token");
+        if (token) {
+            config.headers["Authorization"] = `Bearer ${token}`;
+        }
+        return config;
+    },
+    (error) => {
+        return Promise.reject(error);
+    }
+);
+
+
 axiosInstance.interceptors.response.use(
     (response) => {
         return response;
     },
     (error) => {
         const message = error.response?.data?.message || "An unexpected error occurred";
-        if (message == "Session expired" || "Unauthorized: No access token" || "Unauthorized: Role not permitted") {
+        console.log(message, "message");
+        if (
+            message === "Session expired" ||
+            message === "Unauthorized: No access token" ||
+            message === "Unauthorized: Access token missing" ||
+            message === "Unauthorized: Role not permitted"
+        ) {
             localStorage.removeItem("adminInfo");
             location.href = "/login";
         }
+
         return Promise.reject(error);
     }
 );
+
+export const ErrorHandler = (error: any) => {
+    if (axios.isAxiosError(error)) {
+        const axiosError = error;
+        if (axiosError?.response?.data?.message) {
+            return axiosError?.response?.data?.message;
+        }
+    }
+
+    return "Internal Server Error";
+};

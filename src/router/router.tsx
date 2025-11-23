@@ -45,7 +45,7 @@ const privateRoutes = [
         children: [
           {
             title: 'Dashboard',
-            path: '/',
+            path: '/dashboard',
             icon: LayoutGrid,
             element: <Dashboard/>,
           },

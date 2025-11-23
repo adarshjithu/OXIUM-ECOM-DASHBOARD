@@ -23,15 +23,17 @@ export default function Login() {
     try{
 
       const response = await adminLogin({ credential, password });
-  
+    
       if (response.success) {
-        localStorage.setItem("accessToken", response.token);
+        console.log(response)
         navigation("/dashboard");
+         dispatch(setAdminCredentials(response?.user))
       }
+      localStorage.setItem("ecom-admin-token",response?.token)
   
       dispatch(setAdminCredentials(response?.user))
     }catch(error){
-      toast.error((error as any).message)
+  
     }
   };
 
@@ -131,7 +133,7 @@ export default function Login() {
                 {/* Sign In Button */}
                 <button
                   onClick={handleLogin}
-                  className="w-full bg-[#0D2C8D] text-white py-2 px-4 rounded-lg text-sm font-medium"
+                  className="w-full cursor-pointer bg-[#0D2C8D] text-white py-2 px-4 rounded-lg text-sm font-medium"
                 >
                   Sign In
                 </button>
