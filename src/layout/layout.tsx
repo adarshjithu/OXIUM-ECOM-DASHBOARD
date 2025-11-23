@@ -1,5 +1,5 @@
 import { useEffect, useMemo } from "react";
-import { Outlet, useLocation, Navigate, useNavigate } from "react-router-dom";
+import { Outlet, useLocation, Navigate, useNavigate, useParams } from "react-router-dom";
 import { useSelector } from "react-redux";
 
 import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
@@ -12,6 +12,9 @@ import { useSidebarData } from "./sidebar-data";
 import type { RootState } from "@/redux/store";
 
 export default function Layout() {
+
+  const path = useParams();
+  console.log(path,'pathhh')
   const location = useLocation();
   const { sidebarData } = useSidebarData();
   const navigate = useNavigate()
@@ -70,7 +73,9 @@ export default function Layout() {
     if (!adminData) {
        navigate("/login") 
     }
-
+    if (location.pathname === "/") {
+      navigate("/dashboard");
+    }
   },[])
   // ⛔ Redirect unauthenticated users
 

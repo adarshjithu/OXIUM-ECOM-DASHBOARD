@@ -47,6 +47,7 @@ const privateRoutes = [
             title: 'Dashboard',
             path: '/dashboard',
             icon: LayoutGrid,
+            index:true,
             element: <Dashboard/>,
           },
         ],
