@@ -69,7 +69,7 @@ export default function Layout() {
 
 
   useEffect(()=>{
-    console.log(adminData,'admindata')
+   
     if (!adminData) {
        navigate("/login") 
     }
